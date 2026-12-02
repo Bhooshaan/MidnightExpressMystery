@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Midnight Express Mystery — Year-End Detective Edition</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --bg-panel: #131b2e;
+    --bg-card: #19243d;
+    --bg-elevated: #223052;
+    --gold: #f5b942;
+    --gold-dim: #b88424;
+    --teal: #38bdf8;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --amber: #fbbf24;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: rgba(245, 185, 66, 0.25);
+    --border-subtle: rgba(148, 163, 184, 0.18);
+    --shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #18233c 0%, var(--bg) 65%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Subtle snow effect */
+  .snow-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    top: -10px;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) translateX(25px); }
+  }
+
+  /* Top Bar */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 16, 27, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    font-size: 1.05rem;
+  }
+  .brand span.badge {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    background: rgba(245, 185, 66, 0.16);
+    border: 1px solid var(--gold-dim);
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--gold);
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hud-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-pill.paused {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(251, 191, 36, 0.12);
+  }
+  .hud-pill.score {
+    border-color: rgba(52, 211, 153, 0.4);
+    color: var(--emerald);
+  }
+
+  .icon-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.18s ease;
+  }
+  .icon-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Main Container */
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 1060px;
+    margin: 26px auto 60px;
+    padding: 0 20px;
+  }
+
+  .screen { display: none; animation: fadeIn 0.35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  h2 {
+    font-size: 1.45rem;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  h3 {
+    font-size: 1.08rem;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  p.subtitle {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    margin-bottom: 20px;
+  }
+
+  /* Progress Stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .step {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .step.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(245, 185, 66, 0.1);
+  }
+  .step.done {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: var(--emerald);
+  }
+
+  /* Inputs & Buttons */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 420px;
+    margin: 18px 0;
+  }
+  label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  input[type="text"], textarea, select {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+  }
+
+  .btn {
+    background: linear-gradient(135deg, #f5b942, #d9931e);
+    color: #0b101b;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 0.98rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(245, 185, 66, 0.3);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border-subtle);
+    font-weight: 600;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: none;
+  }
+  .btn-emerald {
+    background: linear-gradient(135deg, #34d399, #10b981);
+    color: #062016;
+  }
+
+  /* Intro Hero */
+  .story-box {
+    background: linear-gradient(135deg, rgba(25, 36, 61, 0.9), rgba(19, 27, 46, 0.95));
+    border-left: 4px solid var(--gold);
+    padding: 18px 20px;
+    border-radius: 12px;
+    margin: 16px 0 22px;
+    font-size: 0.96rem;
+    color: #e2e8f0;
+  }
+
+  .act-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 20px 0 24px;
+  }
+  .preview-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .preview-tile .tag {
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  /* ACT 1: Illustrated Train Compartment Crime Scene */
+  .carriage-scene {
+    position: relative;
+    background: #0d1322;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    min-height: 360px;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
+  }
+  .carriage-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .scene-caption {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    background: rgba(11, 16, 27, 0.82);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .scene-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.2s ease;
+    user-select: none;
+  }
+  .scene-pin:hover {
+    transform: translate(-50%, -50%) scale(1.13);
+    z-index: 8;
+  }
+  .pin-orb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(19, 27, 46, 0.92);
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 4px rgba(245, 185, 66, 0.2), 0 6px 16px rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    animation: pulseGold 2.4s infinite;
+  }
+  .scene-pin.found .pin-orb {
+    border-color: var(--emerald);
+    background: rgba(6, 32, 22, 0.92);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25), 0 6px 14px rgba(0, 0, 0, 0.7);
+    animation: none;
+  }
+  @keyframes pulseGold {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.22), 0 6px 16px rgba(0, 0, 0, 0.75); }
+    50% { box-shadow: 0 0 0 8px rgba(245, 185, 66, 0.05), 0 6px 16px rgba(0, 0, 0, 0.75); }
+  }
+  .pin-label {
+    background: rgba(11, 16, 27, 0.9);
+    border: 1px solid var(--border-subtle);
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+  }
+  .scene-pin.found .pin-label {
+    border-color: rgba(52, 211, 153, 0.5);
+    color: var(--emerald);
+  }
+  @media (max-width: 640px) {
+    .carriage-scene { aspect-ratio: 4 / 3; min-height: 340px; }
+    .pin-orb { width: 36px; height: 36px; font-size: 1.1rem; }
+    .pin-label { font-size: 0.65rem; padding: 1px 5px; }
+  }
+
+  .clue-drawer {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    min-height: 110px;
+  }
+  .clue-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .clue-item {
+    background: rgba(11, 16, 27, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .clue-item strong { color: var(--gold); }
+
+  /* ACT 2: Alibi Cross-Check */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+  }
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+    .stepper { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .suspect-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .suspect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .suspect-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .suspect-role {
+    font-size: 0.78rem;
+    color: var(--teal);
+    background: rgba(56, 189, 248, 0.12);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .suspect-quote {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+  .suspect-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .tag-btn {
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .tag-btn.selected-clear {
+    background: rgba(52, 211, 153, 0.2);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+  .tag-btn.selected-lie {
+    background: rgba(251, 113, 133, 0.2);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+
+  .reference-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    height: fit-content;
+  }
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.84rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: rgba(245, 185, 66, 0.16);
+    color: var(--gold);
+  }
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  .ref-table td, .ref-table th {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+  }
+  .ref-table th { color: var(--gold); }
+
+  /* CONDUCTOR CHECKPOINT */
+  .checkpoint-banner {
+    background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(251, 113, 133, 0.12));
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .dare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+    text-align: left;
+  }
+  .dare-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+  }
+  .dare-card .dare-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #0b101b;
+    font-weight: 800;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .dare-card h3 {
+    font-size: 1.15rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  /* ACT 3: Safe & Final Accusation */
+  .safe-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 22px;
+  }
+  .dial-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .dial {
+    background: #0b101b;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    width: 72px;
+    padding: 10px;
+    text-align: center;
+  }
+  .dial button {
+    background: transparent;
+    border: none;
+    color: var(--gold);
+    font-size: 1.2rem;
+    cursor: pointer;
+    width: 100%;
+  }
+  .dial .digit {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 4px 0;
+    font-family: monospace;
+  }
+
+  .accusation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 16px 0 22px;
+  }
+
+  /* Feedback Toast / Inline Alert */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin-top: 14px;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert.error {
+    background: rgba(251, 113, 133, 0.16);
+    border: 1px solid var(--rose);
+    color: #fecdd3;
+  }
+  .alert.success {
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid var(--emerald);
+    color: #a7f3d0;
+  }
+
+  /* Results & Score Card */
+  .scorecard-box {
+    background: #090d16;
+    border: 2px dashed var(--gold);
+    border-radius: 14px;
+    padding: 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95rem;
+    color: var(--emerald);
+    margin: 18px 0;
+    word-break: break-word;
+  }
+
+  .reveal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 20px;
+  }
+
+  /* Host Mode Modal / Screen */
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+    align-items: end;
+  }
+  .podium-slot {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .podium-slot.first {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(245, 185, 66, 0.2), var(--bg-card));
+    padding-top: 24px;
+  }
+  .rank-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.9rem;
+  }
+  .rank-table th, .rank-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+  }
+  .rank-table th { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<div class="snow-container" id="snow"></div>
+
+<header>
+  <div class="brand">
+    <span>🚂 THE MIDNIGHT EXPRESS MYSTERY</span>
+    <span class="badge">Year-End Edition</span>
+  </div>
+  <div class="hud">
+    <div class="hud-pill" id="timerPill" style="display:none;">
+      <span id="timerIcon">⏱️</span>
+      <span id="timerDisplay">00:00</span>
+    </div>
+    <div class="hud-pill score" id="scorePill" style="display:none;">
+      <span>🏆</span>
+      <span id="scoreDisplay">1000 PTS</span>
+    </div>
+    <button class="icon-btn" id="soundToggle" onclick="toggleSound()">🔊 Audio: ON</button>
+    <button class="icon-btn" onclick="openHostMode()">🎩 Host Mode</button>
+  </div>
+</header>
+
+<main>
+  <!-- Progress Bar (Visible during active game) -->
+  <div class="stepper" id="stepper" style="display:none;">
+    <div class="step" id="step1">🔍 Round 1: Room Clues</div>
+    <div class="step" id="step2">📋 Round 2: Check Stories</div>
+    <div class="step" id="stepGate">🎭 Conductor Gate</div>
+    <div class="step" id="step3">🔐 Round 3: Final Safe</div>
+  </div>
+
+  <!-- SCREEN 0: INTRO -->
+  <section class="screen active" id="screen-intro">
+    <div class="card">
+      <h1>The Midnight Express Mystery</h1>
+      <p class="subtitle">A fun interactive detective game for our year-end team event.</p>
+
+      <div class="story-box">
+        <strong>December 31, 11:42 PM — On a Snowbound Train.</strong><br><br>
+        Just before midnight on the <em>Midnight Express</em>, the famous <strong>Starlight Diamond</strong> was stolen from VIP Room 4! The train is stuck in heavy snow, so the thief is still on board among <strong>5 passengers</strong>. Search the room, spot who is lying, clear the Host's fun checkpoint, and open the final safe!
+      </div>
+
+      <div class="act-preview-grid">
+        <div class="preview-tile">
+          <div class="tag">Round 1 • ~2 Mins</div>
+          <h3>Search the Room</h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Click around VIP Room 4 to find 6 clues left behind.</p>
+        </div>
+        <div class="preview-tile">
+          <div class="tag">Round 2 • ~2 Mins</div>
+          <h3>Check Stories</h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Compare what each passenger says against the train log.</p>
+        </div>
+        <div class="preview-tile">
+          <div class="tag">Mid-Game Pause</div>
+          <h3>Conductor Checkpoint</h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Timer pauses! Do 1 quick dare in Team Space chat to get the secret code.</p>
+        </div>
+        <div class="preview-tile">
+          <div class="tag">Round 3 • ~1.5 Mins</div>
+          <h3>Open Safe &amp; Solve</h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Unlock the 3-digit safe and name the thief, how they got in, and where the diamond is.</p>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="playerName">Enter Your CEC ID (in UPPER CASE):</label>
+        <input type="text" id="playerName" placeholder="e.g., BHOA" maxlength="28" style="text-transform:uppercase;" oninput="this.value = this.value.toUpperCase()" />
+      </div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <button class="btn" onclick="startGame()">🕵️ Start Investigation</button>
+        <button class="btn btn-secondary" onclick="openHostMode()">🎩 Open Host Mode (Passcodes &amp; Leaderboard)</button>
+      </div>
+      <div class="alert error" id="introAlert"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: ACT 1 CRIME SCENE -->
+  <section class="screen" id="screen-act1">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2>Round 1: Search VIP Room 4</h2>
+          <p class="subtitle">Click all <strong>6 items</strong> in the room to collect your clues.</p>
+        </div>
+        <div class="hud-pill" id="clueCounter">Clues Found: 0 / 6</div>
+      </div>
+
+      <div class="carriage-scene" id="carriageScene">
+        <div class="scene-caption">🚃 VIP Compartment 4 • Luxury Sleeper Carriage</div>
+        <svg class="carriage-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b1f1a"/>
+              <stop offset="55%" stop-color="#2a1512"/>
+              <stop offset="100%" stop-color="#190c0a"/>
+            </linearGradient>
+            <linearGradient id="carpetGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#581c2c"/>
+              <stop offset="100%" stop-color="#2c0b14"/>
+            </linearGradient>
+            <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#071326"/>
+              <stop offset="100%" stop-color="#163259"/>
+            </linearGradient>
+            <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde68a" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="velvetSofa" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e3a5f"/>
+              <stop offset="100%" stop-color="#0f2138"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Wood-Paneled Cabin Walls -->
+          <rect x="0" y="0" width="960" height="365" fill="url(#wallGrad)"/>
+          <!-- Brass Wainscoting & Trim -->
+          <rect x="0" y="245" width="960" height="6" fill="#b88424" opacity="0.7"/>
+          <rect x="0" y="360" width="960" height="8" fill="#d9931e"/>
+
+          <!-- Velvet Carpet Floor -->
+          <polygon points="0,368 960,368 960,540 0,540" fill="url(#carpetGrad)"/>
+          <!-- Carpet Gold Runner Pattern -->
+          <polygon points="150,382 810,382 890,525 70,525" fill="none" stroke="#f5b942" stroke-width="2" stroke-dasharray="10 6" opacity="0.45"/>
+
+          <!-- Left & Center Panoramic Train Windows (Snowy Alps) -->
+          <g>
+            <!-- Window 1 -->
+            <rect x="75" y="55" width="235" height="170" rx="18" fill="url(#nightSky)" stroke="#b88424" stroke-width="6"/>
+            <polygon points="82,220 145,130 205,220" fill="#1e293b"/>
+            <polygon points="160,220 235,115 305,220" fill="#334155"/>
+            <polygon points="222,133 235,115 248,133 235,140" fill="#e2e8f0"/>
+            <circle cx="120" cy="95" r="2.5" fill="#fff" opacity="0.7"/>
+            <circle cx="195" cy="82" r="2" fill="#fff" opacity="0.6"/>
+            <circle cx="270" cy="100" r="3" fill="#fff" opacity="0.8"/>
+            <!-- Curtain Left -->
+            <path d="M68,50 Q98,140 72,232 L62,232 L62,50 Z" fill="#7f1d1d"/>
+            <path d="M317,50 Q287,140 313,232 L323,232 L323,50 Z" fill="#7f1d1d"/>
+
+            <!-- Window 2 -->
+            <rect x="355" y="55" width="245" height="170" rx="18" fill="url(#nightSky)" stroke="#b88424" stroke-width="6"/>
+            <circle cx="545" cy="95" r="16" fill="#fef3c7" opacity="0.85"/>
+            <polygon points="362,220 440,125 520,220" fill="#1e293b"/>
+            <polygon points="465,220 540,140 595,220" fill="#0f172a"/>
+            <circle cx="395" cy="90" r="2" fill="#fff" opacity="0.75"/>
+            <circle cx="435" cy="110" r="2.5" fill="#fff" opacity="0.6"/>
+            <circle cx="490" cy="85" r="2" fill="#fff" opacity="0.8"/>
+            <path d="M348,50 Q378,140 352,232 L342,232 L342,50 Z" fill="#7f1d1d"/>
+            <path d="M607,50 Q577,140 603,232 L613,232 L613,50 Z" fill="#7f1d1d"/>
+          </g>
+
+          <!-- Wall Brass Sconce Lamp -->
+          <circle cx="332" cy="130" r="65" fill="url(#lampGlow)"/>
+          <rect x="328" y="122" width="8" height="22" rx="3" fill="#f5b942"/>
+          <polygon points="320,122 344,122 338,104 326,104" fill="#fef08a"/>
+
+          <!-- VIP Corridor Sliding Door (Right Side) -->
+          <g>
+            <rect x="735" y="42" width="165" height="320" rx="8" fill="#23120e" stroke="#b88424" stroke-width="5"/>
+            <!-- Frosted Glass Door Panel -->
+            <rect x="758" y="68" width="118" height="145" rx="6" fill="#162238" stroke="#d9931e" stroke-width="2"/>
+            <text x="817" y="138" text-anchor="middle" fill="#f5b942" font-size="15" font-weight="bold" opacity="0.75">VIP 4</text>
+            <text x="817" y="158" text-anchor="middle" fill="#94a3b8" font-size="10">KEYCARD LOCK</text>
+            <!-- Electronic Keycard Reader -->
+            <rect x="712" y="185" width="16" height="34" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="720" cy="195" r="3" fill="#34d399"/>
+          </g>
+
+          <!-- Plush Velvet Bench Sofa (Left-Center) -->
+          <g>
+            <!-- Sofa Backrest -->
+            <rect x="70" y="232" width="320" height="90" rx="14" fill="url(#velvetSofa)" stroke="#3b82f6" stroke-width="1.5" stroke-opacity="0.35"/>
+            <!-- Sofa Seat Cushion -->
+            <rect x="62" y="312" width="336" height="44" rx="10" fill="#172d4a" stroke="#60a5fa" stroke-width="1.5" stroke-opacity="0.35"/>
+            <!-- Sofa Legs -->
+            <rect x="82" y="356" width="12" height="22" fill="#b88424"/>
+            <rect x="366" y="356" width="12" height="22" fill="#b88424"/>
+          </g>
+
+          <!-- Mahogany Writing Desk & Pedestal (Center-Right) -->
+          <g>
+            <!-- Desk Top -->
+            <rect x="435" y="268" width="235" height="16" rx="5" fill="#6b3423" stroke="#d9931e" stroke-width="1.5"/>
+            <!-- Desk Drawers / Body -->
+            <rect x="452" y="284" width="200" height="96" fill="#4a2216"/>
+            <rect x="466" y="296" width="76" height="32" rx="3" fill="#3b1910" stroke="#b88424" stroke-width="1"/>
+            <rect x="562" y="296" width="76" height="32" rx="3" fill="#3b1910" stroke="#b88424" stroke-width="1"/>
+            <!-- Open Empty Jewel Display Stand on Desk -->
+            <rect x="520" y="242" width="64" height="26" rx="4" fill="#1e293b" stroke="#f5b942" stroke-width="1.5"/>
+            <text x="552" y="259" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="bold">EMPTY CASE</text>
+          </g>
+        </svg>
+
+        <!-- Positioned Artifact Pins -->
+        <div id="hotspotsLayer"></div>
+      </div>
+
+      <div class="clue-drawer">
+        <h3>📒 Clues Found So Far</h3>
+        <p id="clueHint" style="font-size:0.85rem;color:var(--text-muted);">Click any item above to inspect it closely...</p>
+        <div class="clue-list" id="clueList"></div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+        <button class="btn" id="toAct2Btn" disabled onclick="goToAct2()">Go to Round 2: Check Stories →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: ACT 2 SUSPECT ALIBIS -->
+  <section class="screen" id="screen-act2">
+    <div class="card">
+      <h2>Round 2: Check Suspect Stories</h2>
+      <p class="subtitle">Compare what each passenger says against the <strong>Train Log</strong>. Mark who is telling the <strong>Truth</strong> and which <strong>2 People</strong> are lying!</p>
+
+      <div class="two-col">
+        <div id="suspectsContainer"></div>
+
+        <div class="reference-panel">
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchRefTab('log', this)">📜 Train Log</button>
+            <button class="tab-btn" onclick="switchRefTab('map', this)">🚃 Train Cars</button>
+          </div>
+
+          <div id="ref-log">
+            <table class="ref-table" id="trainLogTable">
+              <tr><th>Time</th><th>What Happened on the Train</th></tr>
+            </table>
+          </div>
+
+          <div id="ref-map" style="display:none;">
+            <table class="ref-table">
+              <tr><th>Car</th><th>What's Inside</th></tr>
+              <tr><td><strong>Car 1</strong></td><td>Regular Sleeper Rooms (1–8)</td></tr>
+              <tr><td><strong>Car 2</strong></td><td>Lounge, Chess Table &amp; Viewing Deck</td></tr>
+              <tr><td><strong>Car 3</strong></td><td>Dining Car &amp; Coffee Bar</td></tr>
+              <tr><td><strong>Car 4</strong></td><td>VIP Rooms (1–4) — <em>Needs Keycard</em></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert error" id="act2Alert"></div>
+
+      <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-secondary" onclick="showScreen('screen-act1')">← Regather Clues</button>
+        <button class="btn" onclick="verifyAct2()">Check My Answers →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2.5: CONDUCTOR CHECKPOINT -->
+  <section class="screen" id="screen-gate">
+    <div class="card">
+      <div class="checkpoint-banner">
+        <div style="font-size:2.4rem;margin-bottom:6px;">🛑 🎭 🎤</div>
+        <h2>CONDUCTOR CHECKPOINT — TIMER PAUSED!</h2>
+        <p style="max-width:650px;margin:8px auto 0;color:#e2e8f0;">
+          Nice work! Before unlocking <strong>Round 3</strong>, do <strong>EITHER ONE</strong> of the 2 quick dares below and post it in our <strong>Team Space chat</strong>.
+        </p>
+      </div>
+
+      <div class="dare-grid">
+        <div class="dare-card">
+          <span class="dare-badge">Choice 1 • Song</span>
+          <h3>🎤 Sing 2 Lines of Your Favorite Song</h3>
+          <p style="font-size:0.92rem;color:#cbd5e1;">
+            Sing 2 lines of your favorite song (any language!) and post a voice/video clip or the lyrics in the <strong>Team Space chat</strong>.
+          </p>
+        </div>
+
+        <div class="dare-card">
+          <span class="dare-badge">Choice 2 • Movie Pose</span>
+          <h3>🎬 Act Out a Favorite Movie Star Pose</h3>
+          <p style="font-size:0.92rem;color:#cbd5e1;">
+            Do your favorite movie star's famous pose on camera (or take a quick photo), <strong>AND</strong> post it in the <strong>Team Space chat</strong>!
+          </p>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:520px;margin:0 auto;text-align:center;">
+        <h3>🔑 Enter Secret Code</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">
+          Once you post in Team Space chat, the Host will give you the secret code to unlock Round 3.
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <input type="text" id="gatePasscode" placeholder="Enter secret code" style="max-width:260px;text-transform:uppercase;text-align:center;font-weight:700;letter-spacing:1px;" />
+          <button class="btn" onclick="unlockGate()">Unlock Round 3 🔓</button>
+        </div>
+        <div class="alert error" id="gateAlert"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: ACT 3 SAFE & FINAL ACCUSATION -->
+  <section class="screen" id="screen-act3">
+    <div class="card">
+      <h2>Round 3: Open the Safe &amp; Solve the Case</h2>
+      <p class="subtitle">The timer is running again! Unlock the safe using your clues, then pick the thief.</p>
+
+      <!-- Safe Puzzle -->
+      <div class="safe-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3>🔐 Step 1: Open the 3-Digit Safe</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">
+              Code hint: <strong>[Broken Watch Hour]</strong> — <strong>[VIP Car Number]</strong> — <strong>[Sugar Cubes in the Coffee Cup]</strong>
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="icon-btn" id="peekCluesBtn" onclick="peekCluesAct3()" style="border-color:var(--amber);color:var(--amber);">👁️ See Clues for 30s (-100 PTS)</button>
+            <span class="hud-pill" id="safeStatus">🔒 LOCKED</span>
+          </div>
+        </div>
+
+        <div id="act3ClueDrawer" style="display:none;margin-top:14px;background:rgba(11,16,27,0.75);border:1px solid var(--amber);border-radius:12px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--amber);font-size:0.88rem;">📒 Detective Notes — Based on Investigation in VIP Car 4</strong>
+            <span class="hud-pill paused" id="peekCountdown" style="font-size:0.78rem;padding:3px 10px;">⏳ 30s left</span>
+          </div>
+          <div id="act3CluesList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;font-size:0.82rem;"></div>
+        </div>
+
+        <div class="dial-row">
+          <div class="dial">
+            <button onclick="spinDial(0, 1)">▲</button>
+            <div class="digit" id="dial0">0</div>
+            <button onclick="spinDial(0, -1)">▼</button>
+          </div>
+          <div class="dial">
+            <button onclick="spinDial(1, 1)">▲</button>
+            <div class="digit" id="dial1">0</div>
+            <button onclick="spinDial(1, -1)">▼</button>
+          </div>
+          <div class="dial">
+            <button onclick="spinDial(2, 1)">▲</button>
+            <div class="digit" id="dial2">0</div>
+            <button onclick="spinDial(2, -1)">▼</button>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <button class="btn btn-secondary" id="checkSafeBtn" onclick="checkSafe()">Try Code</button>
+        </div>
+        <div class="alert" id="safeAlert"></div>
+      </div>
+
+      <!-- Final Accusation -->
+      <div class="safe-box" id="accusationBox" style="opacity:0.55;pointer-events:none;">
+        <h3>⚖️ Step 2: Solve the Mystery</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">
+          Use the note from the safe and your clues to answer all 3 questions.
+        </p>
+
+        <div class="accusation-grid">
+          <div>
+            <label for="accuseWho">1. Who stole the diamond?</label>
+            <select id="accuseWho">
+              <option value="">-- Choose Person --</option>
+              <option value="lady">Lady Evelyn Vance (Art Collector)</option>
+              <option value="julian">Julian Mercer (Tech Founder)</option>
+              <option value="marco">Chef Marco Bellini (Head Chef)</option>
+              <option value="clara">Clara Oswald (Gossip Writer)</option>
+              <option value="viktor">Baron Viktor Krum (Diplomat)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="accuseHow">2. How did they get into VIP Room 4?</label>
+            <select id="accuseHow">
+              <option value="">-- Choose How --</option>
+              <option value="window">Climbed over the icy train roof</option>
+              <option value="keycard">Used a copied keycard when the lights blinked at 11:05 PM</option>
+              <option value="vent">Crawled through the air vent</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="accuseWhere">3. Where did they hide the diamond?</label>
+            <select id="accuseWhere">
+              <option value="">-- Choose Place --</option>
+              <option value="hollow">Inside a carved-out chess piece in Car 2 Lounge</option>
+              <option value="snow">Buried outside in the snow</option>
+              <option value="espresso">Inside the broken coffee machine</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn" onclick="submitFinalCase()">🚨 Submit Final Answer</button>
+        <div class="alert error" id="finalAlert"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: FINAL RESULTS -->
+  <section class="screen" id="screen-results">
+    <div class="card">
+      <div style="text-align:center;">
+        <div style="font-size:3rem;" id="resultMedal">🏆</div>
+        <h1 id="resultHeadline">Case Closed!</h1>
+        <p class="subtitle" id="resultSub">Paste your Score Card below into our meeting chat so the Host can add you to the podium!</p>
+      </div>
+
+      <div class="scorecard-box" id="scoreCardText"></div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-emerald" onclick="copyScoreCard()">📋 Copy Score Card to Clipboard</button>
+        <button class="btn btn-secondary" onclick="openHostMode()">🎩 View Host Leaderboard</button>
+      </div>
+      <div class="alert success" id="copyAlert" style="text-align:center;"></div>
+
+      <div class="reveal-box">
+        <h3>📖 Case Closed — Official Summary</h3>
+        <p style="font-size:0.92rem;color:#cbd5e1;margin-top:8px;">
+          You successfully matched the Train Log contradictions, unlocked the VIP safe using the room clues, and identified the culprit, entry method, and hiding spot! Copy your Score Card above and paste it into the meeting chat.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: HOST MODE -->
+  <section class="screen" id="screen-host">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2>🎩 Conductor / Host Control Panel</h2>
+          <p class="subtitle" style="margin-bottom:0;">Use this screen to manage the live-call checkpoint passcodes and tally everyone's chat scores.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="returnFromHost()">← Back to Game</button>
+      </div>
+
+      <div class="story-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <strong>🔑 Unique Conductor Passcodes (All 41 Allowed CEC IDs)</strong>
+          <input type="text" id="hostPasscodeSearch" placeholder="Filter by CEC ID or Name..." oninput="renderHostPasscodeTable()" style="max-width:260px;padding:8px 12px;font-size:0.88rem;" />
+        </div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">
+          Each player's passcode is tied strictly to their CEC ID. Once they post their song or movie pose in Team Space chat, share their personal code below!
+        </p>
+        <div style="max-height:270px;overflow-y:auto;border:1px solid var(--border-subtle);border-radius:10px;background:rgba(11,16,27,0.65);">
+          <table class="rank-table" style="margin-top:0;" id="hostPasscodeTable"></table>
+        </div>
+      </div>
+
+      <h3>🏆 Live Leaderboard Parser</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;">
+        Copy-paste the entire meeting chat log (even with timestamps, names, and random chatter mixed in) into the box below and click <strong>Build Podium</strong>.
+      </p>
+      <textarea id="chatDump" rows="6" placeholder="Paste chat messages containing player score cards here...&#10;Example:&#10;🕵️ BHOA | 1380 PTS | Start: 12:10:05 | Time: 04:42 | Rank: Master Detective | #84A2"></textarea>
+
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn" onclick="parseLeaderboard()">🏆 Build Podium &amp; Rankings</button>
+        <button class="btn btn-secondary" onclick="loadSampleLeaderboard()">Load Demo Scores</button>
+      </div>
+
+      <div id="leaderboardOutput" style="display:none;margin-top:24px;">
+        <div class="podium" id="podiumGrid"></div>
+        <table class="rank-table" id="rankTable"></table>
+      </div>
+    </div>
+  </section>
+  <!-- HOST PASSWORD MODAL -->
+  <div id="hostAuthModal" style="display:none;position:fixed;inset:0;background:rgba(5,9,18,0.85);backdrop-filter:blur(6px);z-index:50;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="max-width:420px;width:100%;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:6px;">🎩🔒</div>
+      <h2>Host Mode Access</h2>
+      <p class="subtitle" style="margin-bottom:16px;">Enter the Host Password to view passcodes and the live leaderboard.</p>
+      <input type="password" id="hostPasswordInput" placeholder="Enter Host Password" onkeydown="if(event.key==='Enter') verifyHostPassword()" style="background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text);padding:12px 14px;border-radius:10px;font-size:1rem;width:100%;text-align:center;outline:none;margin-bottom:14px;" />
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn btn-secondary" onclick="closeHostAuth()">Cancel</button>
+        <button class="btn" onclick="verifyHostPassword()">Enter Host Mode</button>
+      </div>
+      <div class="alert error" id="hostAuthAlert"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // --- SOUND & MILD MYSTERY BGM ENGINE (Web Audio API - Zero External Files) ---
+  let soundEnabled = true;
+  let audioCtx = null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.08) {
+    if (!soundEnabled) return;
+    try {
+      ensureAudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function startMysteryBGM() {
+    if (bgmTimer || !soundEnabled) return;
+    try {
+      ensureAudioCtx();
+      // Subtle D-minor noir mystery motif (very soft background volume)
+      const bassNotes = [146.83, 146.83, 174.61, 164.81, 130.81, 130.81, 146.83, 110.00]; // D3, F3, E3, C3, D3, A2
+      const chimeNotes = [587.33, 0, 698.46, 659.25, 0, 523.25, 587.33, 440.00];
+
+      const playBgmBeat = () => {
+        if (!soundEnabled) return;
+        try {
+          ensureAudioCtx();
+          const now = audioCtx.currentTime;
+          const idx = bgmStep % bassNotes.length;
+
+          // Warm low pad note
+          const bassOsc = audioCtx.createOscillator();
+          const bassGain = audioCtx.createGain();
+          bassOsc.type = 'sine';
+          bassOsc.frequency.setValueAtTime(bassNotes[idx], now);
+          bassGain.gain.setValueAtTime(0.0001, now);
+          bassGain.gain.linearRampToValueAtTime(0.022, now + 0.25);
+          bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+          bassOsc.connect(bassGain);
+          bassGain.connect(audioCtx.destination);
+          bassOsc.start(now);
+          bassOsc.stop(now + 1.4);
+
+          // Delicate mystery bell/chime accent
+          const chimeFreq = chimeNotes[idx];
+          if (chimeFreq > 0) {
+            const chimeOsc = audioCtx.createOscillator();
+            const chimeGain = audioCtx.createGain();
+            chimeOsc.type = 'triangle';
+            chimeOsc.frequency.setValueAtTime(chimeFreq, now + 0.15);
+            chimeGain.gain.setValueAtTime(0.0001, now + 0.15);
+            chimeGain.gain.linearRampToValueAtTime(0.011, now + 0.25);
+            chimeGain.gain.exponentialRampToValueAtTime(0.0005, now + 1.15);
+            chimeOsc.connect(chimeGain);
+            chimeGain.connect(audioCtx.destination);
+            chimeOsc.start(now + 0.15);
+            chimeOsc.stop(now + 1.2);
+          }
+          bgmStep++;
+        } catch (e) {}
+      };
+
+      playBgmBeat();
+      bgmTimer = setInterval(playBgmBeat, 1450);
+    } catch (e) {}
+  }
+
+  function stopMysteryBGM() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggle').textContent = soundEnabled ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+    if (soundEnabled && state.currentScreen !== 'screen-intro') {
+      startMysteryBGM();
+    } else {
+      stopMysteryBGM();
+    }
+  }
+
+  // --- SNOWFLAKES ---
+  (function initSnow() {
+    const container = document.getElementById('snow');
+    for (let i = 0; i < 28; i++) {
+      const f = document.createElement('div');
+      f.className = 'flake';
+      const size = Math.random() * 4 + 2;
+      f.style.width = size + 'px';
+      f.style.height = size + 'px';
+      f.style.left = Math.random() * 100 + 'vw';
+      f.style.animationDuration = (Math.random() * 8 + 7) + 's';
+      f.style.animationDelay = (Math.random() * 6) + 's';
+      container.appendChild(f);
+    }
+  })();
+
+  // --- GAME STATE + LOCALSTORAGE AUTO-SAVE ---
+  const STORAGE_KEY = 'midnight_express_save_v1';
+
+  const state = {
+    playerName: '',
+    startedAt: '',
+    gateKeyHex: '',
+    safeNoteHtml: '',
+    score: 1000,
+    elapsedSeconds: 0,
+    timerInterval: null,
+    timerPaused: false,
+    currentScreen: 'screen-intro',
+    foundClues: new Set(),
+    suspectMarks: {},
+    safeDigits: [0, 0, 0],
+    safeUnlocked: false,
+    accusationAttempts: 0,
+    completed: false
+  };
+
+  function saveGameState() {
+    try {
+      const payload = {
+        playerName: state.playerName,
+        startedAt: state.startedAt,
+        gateKeyHex: state.gateKeyHex,
+        safeNoteHtml: state.safeNoteHtml,
+        score: state.score,
+        elapsedSeconds: state.elapsedSeconds,
+        timerPaused: state.timerPaused,
+        currentScreen: state.currentScreen,
+        foundClues: Array.from(state.foundClues),
+        suspectMarks: state.suspectMarks,
+        safeDigits: state.safeDigits,
+        safeUnlocked: state.safeUnlocked,
+        accusationAttempts: state.accusationAttempts,
+        completed: state.completed
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  async function restoreGameState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.playerName || !AUTHORIZED_ROSTER[String(saved.playerName).toUpperCase()]) return;
+
+      state.playerName = String(saved.playerName).toUpperCase();
+      state.startedAt = saved.startedAt || new Date().toTimeString().slice(0, 8);
+      state.gateKeyHex = saved.gateKeyHex || '';
+      state.safeNoteHtml = saved.safeNoteHtml || '';
+      state.score = typeof saved.score === 'number' ? saved.score : 1000;
+      state.elapsedSeconds = typeof saved.elapsedSeconds === 'number' ? saved.elapsedSeconds : 0;
+      state.timerPaused = !!saved.timerPaused;
+      state.currentScreen = saved.currentScreen || 'screen-act1';
+      state.foundClues = new Set(saved.foundClues || []);
+      state.suspectMarks = saved.suspectMarks || {};
+      state.safeDigits = Array.isArray(saved.safeDigits) ? saved.safeDigits : [0, 0, 0];
+      state.safeUnlocked = !!saved.safeUnlocked;
+      state.accusationAttempts = saved.accusationAttempts || 0;
+      state.completed = !!saved.completed;
+
+      document.getElementById('playerName').value = state.playerName;
+      document.getElementById('scorePill').style.display = 'flex';
+      updateHUD();
+
+      if (state.currentScreen !== 'screen-intro') {
+        await unlockStage1Clues();
+        renderAct1();
+      }
+      if (state.foundClues.size === CLUES.length && CLUES.length > 0) {
+        await unlockStage2Story();
+        renderAct2();
+      }
+      for (let i = 0; i < 3; i++) {
+        const dEl = document.getElementById('dial' + i);
+        if (dEl) dEl.textContent = state.safeDigits[i];
+      }
+      if (state.safeUnlocked) {
+        document.getElementById('safeStatus').textContent = '🔓 UNLOCKED';
+        document.getElementById('safeStatus').style.color = 'var(--emerald)';
+        document.getElementById('checkSafeBtn').disabled = true;
+        if (state.safeNoteHtml) {
+          const sAlert = document.getElementById('safeAlert');
+          sAlert.className = 'alert success show';
+          sAlert.innerHTML = state.safeNoteHtml;
+        }
+        const box = document.getElementById('accusationBox');
+        box.style.opacity = '1';
+        box.style.pointerEvents = 'auto';
+      }
+
+      if (state.completed || state.currentScreen === 'screen-results') {
+        document.getElementById('timerPill').style.display = 'flex';
+        buildResultsScreen();
+        showScreen('screen-results');
+      } else if (state.currentScreen !== 'screen-intro') {
+        startTimer();
+        if (state.timerPaused || state.currentScreen === 'screen-gate') {
+          pauseTimer();
+        }
+        showScreen(state.currentScreen);
+      }
+    } catch (e) {}
+  }
+
+  let CLUES = [];
+  let SUSPECTS = [];
+  let TRAIN_LOG = [];
+
+  const ENC_STAGE1_CLUES = '12b0a72b1c05d523ec6d834377b64ae598455a29cb0ba9d4e2de65fe8505347369e9f12b0c4b8a21f43ac07566b103acd6476825d002a8d4f4de65642ba5366d7de7a5600105d523fb2cce1736ba0dbdd90e53669e41e2a5ac91376c6cfb363e3debe03a19449b6fb73ad50d24ee48a6d6474b2cc141b399be9f693c5df7737f2ea7e4310b078670ee79905677b50dad96454268841ae29fbcdc7d3c2bfc63392fa7ec2c1305c323ec7f8f587eb74af39845cfdb36efe2daf8dc33757df3737d73eba711114b9966bc3aa14272b804a0d60c1d688443b8d4e2de762925bf34266bf1a5754c0bcf21aa7f96567db24af39845792bd10fa4d6ad9023797bbf62372cebf62d1e46c123876ec25f75ad48a89813562add41b493bb96677f60ed752a20bfa5261d548664a03a8d5934b71ce79a1a1364df43a992fac4673e6cec662d2cb8f62d5a0bcf21ab778d5d7dfc52e99a85a7d1864de0d4ac9733706cbd2c7f6b88ea241e428a238d6f921538fe4ab19a5d1f709d4de0d4a1dc7d3c3da83a7f6bafe036194e8321f43ac06460b704a598105e36c941af98f88a2f7929fb732c22eaa51610429d66ee7b905234ec48bacd005e368402b594bd8d677d7dbf62372cebe72d0c53806eee75841760b60de9db124f6a861cecd6a3dc2e782ba5367d22a5ec251053cd2fee38875a7bb401eb82471da63dffe2daf8dc33757df3737d73eba71517488b239d7283417db00fba9a4b1f66dc43fad6eecb6b3c2be6346569ffbc6e58058b66ba7b8b5b36e448ebfe155a37cc41b799b79a676f61fe603627acf66216429777ee6e8d1760b60de9dd0a4f30dd41a299a01cc7887af07b3a26a5e0621b469d75ab7ec25861aa48a89810502bc004aed6bb96226f7abf66362ca8e06c5a5ac323b5388b5336e448ebd3024627c513a4d4f4de657964f07c366bf1a56088b87db0ec36c21560b71ca5dd4505648625af99aade0b736af4360c3db9ec325a0bcf21b638d81723e844e99a1e1d7e8455f1daf8dc23797dfe7f336bf1a56039079b6ba774c24778bf1bbdd1041f37d013a986f88d33696af4363627ebf12a1d078b6ca168c25b7bbd032b38f34a37c105e082b7de286c6cf136342cb2e6230a43cf67a175904434ba1dbbd1095864c541b099af9b353c6bf37f3122e5a73f54079421a77ec00d34fc0ba8ca175a30864de0d4bd93287660bd2c7f6b3b1ae5c105c323ec6e8b4378bb4af398457c28c100aed69b9f356c6ceb347369e9fd604207da35e23ac04e36e448f18b4b1f66c004b497b192652629bd583069b8eb2d0f078071ee77975334b106e9cc0f5a64c20daf99aa1cc78867f074302db2a521144e8261ab7ec25e7afe0ebbd70a1f2bd115b39fbc9b693e74c2';
+  const ENC_STAGE2_DATA = 'e9200f1027d1e85568d92ee25955217c4f7e3cca4c0bda21f8c0883ae1998612ff675e5f7483c15778d32c9d0f6b3627483a4891024ad362b0998864aed78d51a8225e2426d5ad7573c660bd1a7a352c04363ed21d5cd934f99b9036e35968efdb220f1135d8e8523cc362ab106a3f7e4b633ea625799612f3d6c736f39b891ffe22191331cfe4587b8a7ebd186a3330413a7f821809d42ff3d2d938e1f2c81df774191774d6e858688a65b60d617a0c497573d0580754c0019bd73ae1c0ca1af620464576cbf85a75cb62fa552e783047777bd25609940ae9d5c377af9ba516e0611917768dad146ec560bd5b347a7c727f7d984c6fd935f2ddcf64e397c851e37713113183b7163e488c44387a7a6f17202cc54c79fb60d599dd77b29b811db246150b3dcfea165fcb7ef84a2e3e2c4f747599024e9621bcdfd873b2d3c810fd641a003181e05778cf2cbe0b61377e52727bd00e48c460f1d8c97ea8d58d5d7082e147298dad4d3ec368fa432e783347687d9f4e059662f2d8c773e381c851d16a190374ecec447fc52c9a1c62363748733cdc4c0bc42ff0dc882ce199a016f3665c263cc4eb14308a2ea90c612e3b04203ed28ea92a01facdcf64e1d78710f96b120274d5e5533cc165ac1a663f30067b6ad05d198c75ac99fa5bed9ba153e567121174d5e2165fcb7ef8482e3b30423a6e9c0d50d324bcdacb64a5c8c81afc222e0a3bccad0232488c455b73767e5d3877944e139662ffd5cb64a099c453b06c1d083183b7163ee960b90b6f7a11556d7f9c080b9a60becbc57aa499d253b045131627c8fd164bd865ac1c7c787206386f85035dd362a69988f44127a153e176191524c4e91673df78ab106a3f7e49746a9f4c5dde25bcd6da73af9b9e1af775150b3381e9537fc12cb90d2e6b6f1c292bd03c649634f399cd73b59b9b1cff675c0326c4fe5e3cc763ad177a3b37483a7f991e0754c0019bd73ae1c0ca1af620464576d7e45d68c57efa552e783047777bd256099402fdcbc578e1ed8118e66d0e451fd3f85b3e862cfa0b61363b04203ed22840c62cf3d4cb62e397c851e37713113183b7163e488c442d663f7e65757094194ac22fee99c97ea4d88316f622111c74d5e45577cf78f810607a2a4e7f3eb30d5b9672bcf5c563afdc8d53f37013103ac5ad072d903fe8595e1770c49a83d211749a60bed5c571e381c828c9204d556e94bd164ce72ef4592c1936437c3ebd0d5bd52fbcd5c575aac8c807fa675c0e3dd5ee5e79c42cbe167c7a2a4e7f3e9e054ede34a799c578adc2c807fa675c213dcfe4587b8a4eb90b2e292a47636dd00359d32eb29bf73ae1e0ca42a3384c5074f1c014308a2e941069322a553a7c9c0547dd60f3dfcc36a7d49a53a0325c1631c2e25878d92cb1172e193f543a2dd04a09f521ee999e36e9eda123bb2c5e387881d6142d9b36e94c2e0a1304363ed22f46d026f9dc8a7ba0d8801afc675c0c3a81ce576e8a3ff8107d7a2d4e6f6ad00846c12ebcdfc564e1d88416f36c150b3381f85868c360f8483f606a133a4ebd420beb6cbce28827f081da41b25231477881af7e79cb7aa1597d3431513a7882094ccc25ef99de7ea49b8706e67115013181fb5f79dd65b61e2e3e3b45713e940346c433bccac263b595ca2ebe2227476590b7052c8a5c955b227a7c65757094194ac22fee99c97ea4d88300b27615063fc4f9453cc362f83a6f287e173a36a3004cd330f9cb8336e79bab12e0224e457cede24372cd69f1572c077206413cc15d138574bce9e734ed9bca20e6631a0374d2e8536f8a4fb4187c3b7e69696991004d9628f5ddc378a69b8a16fa6b120174c0ad4670cb62ac5967347e657b6cd05e09c132f5cdc378a69b8f1ce171151574cfe24279d92cb1172e323b543a709f184cc621f897884bed9bb351a33346516681dd7b3e862cfa38623b2c4b3a6c99024ec560f5d78a4088ebc821fd6d114560816fb6888a5fac187c363741726ad02840d72df3d7ce36a8c8c814fd6c194476fcd04b';
+
+  // SHA-256 Helper (Web Crypto API)
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  const ALIBI_TARGET_HASH = '29bb924a5d86808f70e44f4ff76c2142627e31b6d0819623cc2d3aa26ec37995';
+  const SAFE_TARGET_HASH = 'e3c454cd247d68f4cd4c39012049b1f14a3c5673e715f1a0f511a2a07ffcf3b3';
+  const FINAL_TARGET_HASH = '4ef6e8cee38a1b96d2abfaa02ea59d50b7cacdffbb2fe44b7032154cddfed87e';
+
+  function xorDecryptHex(cipherHex, keyHex) {
+    const c = new Uint8Array(cipherHex.length / 2);
+    for (let i = 0; i < c.length; i++) c[i] = parseInt(cipherHex.substr(i * 2, 2), 16);
+    const k = new Uint8Array(keyHex.length / 2);
+    for (let i = 0; i < k.length; i++) k[i] = parseInt(keyHex.substr(i * 2, 2), 16);
+    const plain = new Uint8Array(c.length);
+    for (let i = 0; i < c.length; i++) plain[i] = c[i] ^ k[i % k.length];
+    return new TextDecoder().decode(plain);
+  }
+
+  async function unlockStage1Clues() {
+    if (CLUES.length > 0) return;
+    const k1 = await sha256Hex('STAGE1|ME2026_CLUES');
+    CLUES = JSON.parse(xorDecryptHex(ENC_STAGE1_CLUES, k1));
+  }
+
+  async function unlockStage2Story() {
+    if (SUSPECTS.length > 0 && TRAIN_LOG.length > 0) return;
+    const k2 = await sha256Hex('STAGE2|ALL_6_CLUES_COLLECTED');
+    const parsed = JSON.parse(xorDecryptHex(ENC_STAGE2_DATA, k2));
+    SUSPECTS = parsed.suspects || [];
+    TRAIN_LOG = parsed.log || [];
+  }
+
+  const AUTHORIZED_ROSTER = {
+    'ABHILVEN': { name: "Abhilash Venkatesh", codeVerifier: 'd5129e81a0c041615b7568ee5a87dbe13465e48ec29abf0a73469b661b8b182a', encSafeNote: '63d0a02aa2725686842c2f98d76459287fe034853dc91bd409c3aaa0bea129623bc6f431be3c5098a5282a989e5b5d6d77ae7a8a2f9d55de0a9ae0e594a77a6836d1b72da46811dba22b2f919e4542713ea465946edc07df47c5b4ee98bb3f317f9fb135f33e79d1b32869899f4e092978a065c520d949d209d7fde492ef2e633a83b634ac7f5a98b4252c8e840b592474a26d8a27d349cf0fc1b4c396bd7a397fefbb2da37b5498b5282f92854e092078a566c329d51d954598bbe59af1' },
+    'AISAHOO': { name: "Aishwarya Sahoo", codeVerifier: '8c030d29f2b7394726ed2ee1bdbd09cf901b8e7f0536df546ae063aac326f448', encSafeNote: '0000adb7302ceadd49c1f9bc953caf4027f09cf467442b5159acb54a2d73a9d75816f9ac2c62ecc368c5fcbcdc03ab052fbed2fb7510655b5af5ff0f0775fadd5501bab03636ad806fc6f9b5dc1db41966b4cde53451375a17aaab040b69bf841c4fbca86160c58a7ec5bfaddd16ff4120b0cdb47a54795759b8e20e013daed65953bba93e21e6c379c8faaac653af4c2cb2c5fb7d5e794a5faeab29056ffa8c1c3fb6b03125e8c378c5f9b6c716ff4820b5ceb273582d1015f7a40f0923' },
+    'ANIKETJO': { name: "Aniket Joshi", codeVerifier: '63e0203ff60dcca8426a57c202bca81e0f0f00e590906f30ea825d157bfef03f', encSafeNote: '5c582adcba1f7136481c891e6aaff33cd386f8927f1ca18fb4b3af651c5b6cfb044e7ec7a651772869188c1e2390f779dbc8b69d6d48ef85b7eae520365d3ff109593ddbbc05366b6e1b8917238ee86592c2a9832c09bd84fab5b12b3a417aa840173bc3eb535e617f18cf0f2285a33dd4c6a9d2620cf389b4a7f82130156bfa050b3cc2b4127d2878158a0839c0f330d8c4a19d6506f394b2b1b10634473fa0406731dbbb167328791889143885a334d4c3aad46b00a7cef8e8be20380b' },
+    'ANIRBACH': { name: "Anirban Chakraborty", codeVerifier: '76a5794c17bff9ef5a2cb7e5a3ef93c5878de2b084c0b87bd17b67b2fbeb4d1f', encSafeNote: '3427c7d9409c8ec3b85b4b98505e0e2abb7385788ebdcdd03b1caf1c5da96d1a6c3193c25cd288dd995f4e9819610a6fb33dcb779ce983da3845e55977af3e106126d0de4686c99e9e5c4b91197f1573fa37d469dda8d1db751ab1527bb37b492868d6c611d0a1948f5f0d8918745e2bbc33d43893ad9fd63b08f85871e76a1b6d74d1c74e9182dd8852488e03310e26b031dc7794a79fcb3d1eb17f75b53e412818dcde41958cdd895f4b9202745e22bc36d73e9aa1cb917747be5979f9' },
+    'ANSKHATR': { name: "Anshu Khatri", codeVerifier: '6e900a646bae8a96b386c84dcbb24e2db678c93da386e920c5595c393e7ab258', encSafeNote: '20346b3d0cf47424f80f18ed20a89622c0a797bbafa8094eef646a60660bcb4378223f2610ba723ad90b1ded69979267c8e9d9b4bdfc4744ec3d20254c0d984975357c3a0aee3379de0818e469898d7b81e3c6aafcbd1545a162742e4011dd103c7b7a225db85b73cf0b5efc6882c623c7e7c6fbb2b85b48ef703d244a45cc4279677d2302f9783ac8061bfb73c7962ecbe5ceb4b5b25b55e96674034e1798183c0b703a0dfd763ac90b18e77282c62ac7e2c5fdbbb40f0fa33f7b25425b' },
+    'BARULANA': { name: "Baskar Arulanandam", codeVerifier: '0723248658200ed09e2669f8530f6b385c72ec5842184dd775b9d810f2429a33', encSafeNote: '38d9a27eadc7ee6a4da4b8ebde61ce6503511723f4b189e50d5a7b279cff267960cff665b189e8746ca0bdeb975eca200b1f592ce6e5c7ef0e033162b6f975736dd8b579abdda9376ba3b8e29740d53c42154632a7a495ee435c6569bae5302a2496b361fc8bc13d7aa0fefa964b9e6404114663e9a1dbe30d4e2c63b0b12178618ab460a3cae2747dadbbfd8d0ece6908134e2ceeabdbfe0b586544b4e3752224e6b979acceec747ca0b8e18c4b9e6d04144565e0ad8fa441016a62b8af' },
+    'BHOA': { name: "Bhooshaan Alagiri Prakash", codeVerifier: '414fc1b82360c9fb9254b284c2896136b886b926178a3f0f8dbbd5a09453e6e6', encSafeNote: 'e55d839bd2d8c3b0416f73ae771ce376859caf632e2927143ec140cab781d885bd4bd780ce96c5ae606b76ae3e23e7338dd2e16c3c7d691e3d980a8f9d878b8fb05c949cd4c284ed676873a73e3df82fc4d8fe727d3c3b1f70c75e84919bced6f91292848394ece7766b35bf3f36b37782dcfe23333975123ed5178e9bcfdf84bc0e9585dcd5cfae716670b82473e37a8edef66c3433750f38c35ea99f9d8bdef962989cd3d1c1ae706b73a42536b37e82d9fd253a352155729a518f93d1' },
+    'CRTERRY': { name: "Crawford Terry", codeVerifier: 'e4a0113954222f1a86b338f6ff75a4e5f5e282831d1b30bed89d4c104dbdcad2', encSafeNote: '751a243a490bc45e77bd2455205508558d244b689a8712c2eeffb865c2d506262d0c70215545c24056b92155696a0c10856a056788d35cc8eda6f220e8d3552c201b333d4f11830351ba245c6974130ccc601a79c9920ec9a0f9a62be4cf1075695535251847eb0940b96244687f58548a641a28879740c4eeebef21ee9b01272c4932244706c84047b42743733a085986661267809d40d9e8fda606eac9557d69253f3d4802c64046b9245f727f585d8a61192e8e9b1483a2a4a920e685' },
+    'DEEPASON': { name: "Deepanshu Soni", codeVerifier: 'eba4c63898c2b5d4fcf50bc869e1206bca1d9a36c9934ba53c25929b5680a2c4', encSafeNote: '0f41616508e2dec26017e9b19cd24e1b48b6bb992e4e5b0cc2201216391981695757357e14acd8dc4113ecb1d5ed4a5e40f8f5963c1a1506c1795853131fd2635a4076620ef8999f4610e9b8d5f3554209f2ea887d5b47078c260c581f03973a130e707a59aef1955713afa0d4f81e1a4ff6ead9335e090ac2344552155786685612777b06efd2dc501eeaa7cfbd4e1743f4e29634540917c4220c751105d232137e7a6209ebdcdc5113e9bbcef81e134ff3e9df3a525d4d8e7b03531d49' },
+    'DEVEDUBE': { name: "Devesh Dubey", codeVerifier: '1908f42fc8fc2f8b270239657a7ebb6c26ec4c50825e3eecc2410cc1400d5587', encSafeNote: 'c61d0b716ef2b2c04ec220d7116ca641ad9a160f57b0ad0565679b6f8af21fb19e0b5f6a72bcb4de6fc625d75853a204a5d4580045e4e30f663ed12aa0f44cbb931c1c7668e8f59d68c520de584dbd18ecde471e04a5b10e2b618521ace809e2da521a6e3fbe9d9779c666c65946f640aada474f4aa0ff036573cc2ba6bc18b09f4e1d6f60ffbede7ecb23c14203a64da6d84f004daaff1e6365850ca2ee4ceada2210766ffbb0de7fc620dd4346f649aadf444943acab44293c8a2aaea2' },
+    'DHNAIR': { name: "Dheeraj Nair", codeVerifier: '15d2b155808c561d4173a0ebfb402dd264db264dac0a9adf7c4845d025d7f55c', encSafeNote: '65798b52a76ba34a435519abe0a84b5101d51335d8fd262f69c2d5e62210b0713d6fdf49bb25a55462511caba9974f14099b5d3acaa968256a9b9fa30816e37b30789c55a171e417655219a2a9895008409142248be83a2427c4cba8040aa62279369a4df6278c1d74515fbaa8821b5006954275c5ed742969d682a20e5eb7703c2a9d4ca966af54735c1abdb3c74b5d0a974a3ac2e774346fc0cb850a0ce32a79469055a662a154725119a1b2821b5906904173cce1206e2599c4a30640' },
+    'DIMANI': { name: "Diwakar Mani", codeVerifier: 'c70e1b6a69ef96827d561443ceff6447a0bd34fb1c1108f7339bec44902537a0', encSafeNote: '16288286b2baccf530d4b75dd468c2d84a61e5d1a02d83f041bddf9b2ceae1174e3ed69daef4caeb11d0b25d9d57c69d422fabdeb279cdfa42e495de06ecb21d43299581b4a08ba816d3b7549d49d9810b25b4c0f3389ffb0fbbc1d50af0f7440a679399e3f6e3a207d0f14c9c4292d94d21b491bd3dd1f641a988df00a4e6164f7b9498bcb7c0eb00ddb44b8707c2d44123bcdeba37d1eb47bfc1f804f6b24c0a179981b3b3ceeb01d0b757864292d04d24b797b43185b10de6cede08ba' },
+    'DIYSHAH': { name: "Diya Shah", codeVerifier: '606cc2d3079c616673797dac3c47f8080277106c33beac418f26cd373d0ad5e8', encSafeNote: '5c6c3715eff9bda8eb3ef71e441cb9b3c1d4ce901c72b184b89c919ba06cc87e047a630ef3b7bbb6ca3af21e0d23bdf6c99a809f0e26ff8ebbc5dbde8a6a9b74096d2012e9e3faf5cd39f7170d3da2ea80909f814f67ad8ff69a8fd58676de2d4023260abeb592ffdc3ab10f0c36e9b2c6949fd00162e382b888c6df8c22cf7f053f210be1f4b1b6db37f4081773b9bfca96979f0668e39fbe9e8ff888709b2540532c12eef0bfb6da3af7141636e9bbc6919cd6086eb7c5f4c780de843c' },
+    'EBANG': { name: "Elizabeth Bang", codeVerifier: '6792e8b2bed82e767957a41727a0d12f209aa46493d233a5aef995a1cdd51088', encSafeNote: '7979ee3b86f530abff50d0a03fc5c6b58b9647aa39c68971efc8ee4a57dc5382216fba209abb36b5de54d5a076fac2f083d809a52b92c77bec91a40f7dda00882c78f93c80ef77f6d957d0a976e4ddeccad216bb6ad3957aa1cef00471c645d16536ff24d7b91ffcc85496b177ef96b48cd616ea24d6db77efdcb90e7b925483202af82588f83cb5cf59d3b66caac6b980d41ea523dcdb6ae9caf0297fc000d96546f53c87fc32b5ce54d0aa6def96bd8cd315ec2dda8f30a393ff0f738c' },
+    'HARRAVIN': { name: "Harish Kumar Ravindran", codeVerifier: '447a8cf4be5e906b4b36c80e7cd0900684a488c6df45482647a0435e0a019ffd', encSafeNote: 'b3464b640dd63200af64aefd92b4f8fb9a72e49d954d6afd89722d7be55be042eb501f7f1198341e8e60abfddb8bfcbe923caa92871924f78a2b673ecf5db348e6475c630bcc755d8963aef4db95e3a2db36b58cc65876f6c7743335c341f611af095a7b5c9a1d579860e8ecda9ea8fa9d32b5dd885d38fb89667a3fc915e743ea155d7a03db3e1e9f6dadebc1dbf8f79130bd928f5738e68f703318cd47b319af7950630cdf301e9e60aef7c09ea8f39d37b6db81516cbcc5293c3ec10b' },
+    'JEFFREYA': { name: "Jeffrey Adams", codeVerifier: '6474e5d286a93a1f0b9fe03d4adf5a2320eaeb46455c1de6b730ca766bf0cfe2', encSafeNote: '149124ddc7949f4e0c223c356b9717f986a7cb8a32f29797a380574306d0c7b04c8770c6dbda99502d26393522a813bc8ee9858520a6d99da0d91d062cd694ba419033dac18ed8132a253c3c22b60ca0c7e39a9b61e78b9ced86490d20cad1e308de35c296d8b0193b267a2423bd47f881e79aca2fe2c591a39400072a9ec0b14dc232c3c99993503c2b3f2338f817f58de5928528e8c58ca58249202ecc94eb08ae3fdac69d9d503d263c3f39bd47f181e299cc26ee91d6efdb46062280' },
+    'KIRAWAT': { name: "Kiran Rawat", codeVerifier: '7447fa97e866000d9fe68b15ba417cf640c09fd0a9986c6792258227dc61d538', encSafeNote: '67f29dc29025bb454f5163b4bf1ce681eb104b72f37006095715993ad977072b3fe4c9d98c6bbd5b6e5566b4f623e2c4e35e057de1244803544cd37ff371542132f38ac5963ffc18695663bdf63dfdd8aa541a63a0651a0219138774ff6d11787bbd8cddc1699412785525a5f736b680ec501a32ee60540f5701ce7ef539002a3ea18bdc9e28b75b7f5860a2ec73e68de052127de96a541251178759f16b54707bcd86c5912cb95b7e5563beed36b689ec551934e76c00481b4e887ffd27' },
+    'NVASIRED': { name: "Naga Lalitha Vasireddy", codeVerifier: 'b8cfd825a1c35a8b9e15435c64f85e3b7cf198672e9017b9f3dbb243dcf7de84', encSafeNote: '243090e137faa9670e3b46388261d1d83529cac509d057be779f917473ab26a97c26c4fa2bb4af792f3f4338cb5ed59d3d6784ca1b8419b474c6db3159ad75a3713187e631e0ee3a283c4631cb40ca81746d9bd45ac54bb539998f3a55b130fa387f81fe66b68630393f0029ca4b81d932699b8514c005b8778bc6305fe521a87d6386ff39f7a5793e32452ed10ed1d43e6b93ca13ca05a5719d8f175bb775f2380f8be636f3ab793f3f4632d04b81d0326c98831dcc51ff3bc4803157fb' },
+    'POMADHAV': { name: "Porchezhiyan Madhavan", codeVerifier: 'c37249d5d9858f621f53c91ec87e234705af8ac614289faea0a006f0634a67f6', encSafeNote: 'f209c74cf6fc66ded093cc33e1582104149bec9707ed74e625497ab480c340c4aa1f9357eab260c0f197c933a86725411cd5a29815b93aec261030f1aac513cea708d04bf0e62183f694cc3aa8793a5d55dfbd8654f868ed6b4f64faa6d95697ee46d653a7b04989e7978a22a972710513dbbdd71afd26e0255d2df0ac8d47c5ab5ad152f8f16ac0e09acf25b23721081fd9b5981df726fd234b64d7a8df139fee36dc4bf7f564c0e197cc39b372710c13debed113f172a769126bf1a493' },
+    'PONNCHAN': { name: "Ponnarasu Chandrasekaran", codeVerifier: '35f998f3a71beb1bf41623b3412a73c9270cfb67294b3fa617c88986a4038a5c', encSafeNote: 'd96dd5b050d64a29b01bf17e96ee47feec61ba56e1e83b2825a5af5daf823a04817b81ab4c984c37911ff47edfd143bbe42ff459f3bc752226fce5188584690e8c6cc2b756cc0d74961cf177dfcf5ca7ad25eb47b2fd27236ba3b11389982c57c522c4af019a657e871fb76fdec417ffeb21eb16fcf8692e25b1f81983cc3d05803ec3ae5edb46378012f268c58147f2e723e359fbf2693323a7b13e879e695fc552ceb751df4837811ff174c4c417f6eb24e810f5f43d6969febe188bd2' },
+    'PRAVINK3': { name: "Pravin Kumar", codeVerifier: 'f157a685baa1253bc9222bafa1ee64e8037a532bdddce4cf535523fb74b66d15', encSafeNote: '629ffa052e6b90174103c865e6fbac0cb150f3f1d8e18b67a6da63a60a0f40513a89ae1e322596096007cd65afc4a849b91ebdfecab5c56da58329e32009135b379eed022871d74a6704c86cafdab755f014a2e08bf4976ce8dc7de82c1556027ed0eb1a7f27bf4076078e74aed1fc0db610a2b1c5f1d961a6ce34e2264147503bccec1b20669c09710acb73b594ac00ba12aafec2fbd97ca0d87dc52213130a7ea0e1022f6292097007c86fb4d1fc04b615a1b7ccfd8d26ea8172e32e5f' },
+    'RAHPR': { name: "Rahul P R", codeVerifier: 'ecc11669fa48c19efe6dc9461c36f6e2e979999f404cf90be16b0f1e136e4af9', encSafeNote: '2830baa7988dac1b822a42bdb9ebbc29236f2373bcdc57e5fa28ce572a911bea7026eebc84c3aa05a32e47bdf0d4b86c2b216d7cae8819eff9718412009748e07d31ada09e97eb46a42d42b4f0caa770622b7262efc94beeb42ed0190c8b0db9347fabb8c9c1834cb52e04acf1c1ec28242f7233a1cc05e3fa3c991306df1ceb7163acb99680a005b22341abea84bc25282d7a7ca6c605fefc2ad034028d48b1340fa1a09984ae05b32e42b7ebc1ec21242a7135a8c051a4b673df120ec1' },
+    'RAVINASH': { name: "Ranjini Avinash Joshi", codeVerifier: '726726bbee72e6e16dae4dac05cac87426d0df855dea4396748db7494c44cd35', encSafeNote: '2597a12423bd9788314e5d49a9a6b11802379c2a9bf367201e678f85db809f6b7d81f53f3ff39196104a5849e099b55d0a79d22589a7292a1d3ec5c0f186cc617096b62325a7d0d517495d40e087aa414373cd3bc8e67b2b506191cbfd9a893839d8b03b72f1b8df064a1b58e18ce1190577cd6a86e335261e73d8c1f7ce986a7cc4b73a2db09b9601475e5ffac9b1140975c52581e9353b186591e6f39ccc3039a8ba2322b49596004a5d43fb8ce1100572ce6c8fef6161523c9ec0ffd0' },
+    'RUKALE': { name: "Rutuja Kale", codeVerifier: '82f467440da419f98f7f5eaaeed7d1c2e95b912c3533dd6c56d9c4a8ef4ec1b0', encSafeNote: '340887fc052fa0c15f01633db7922036be7ee11e8a4323c534ef6039030932996c1ed3e71961a6df7e05663dfead2473b630af1198176dcf37b62a7c290f6193610990fb0335e79c79066334feb33b6fff3ab00fd9563fce7ae97e77251324ca284796e354638f966805252cffb87037b93eb05e975371c334fb377d2f4735986d5b91e20b22acdf6f08602be4fd203ab53cb811905971de32ed7e5a2b1561c228379cfb0426a2df6e056337e5b8703eb93bb3589e5f258478b4717c2759' },
+    'RZANINOT': { name: "Roberto Zaninotto", codeVerifier: '9321de7584817809aa5d359dbe6236dce80f895315df650e5888858539b9d5a4', encSafeNote: '619831977e6035491a5745b870e7c95421eca4832a0782e6b2d6319f4e978c9c398e658c622e33573b5340b839d8cd1129a2ea8c3853ccecb18f7bda6491df9634992690787a72143c5045b139c6d20d60a8f59279129eedfcd02fd1688d9acf7dd720882f2c1a1e2d5303a938cd995526acf5c33717d0e0b2c266db62d98b9d38cb2789706d39572a5e46ae2388c9582aaefd8c301dd0fdb4d42ffc668bdfc77da72a907f6937572b5345b222cd995c26a9f6c53e1b84a7fe8d20da6ac7' },
+    'SAGUJJAR': { name: "Sandeep Gujjari", codeVerifier: '3bca095cca60396e16965c5d4cbb459d1e451aec24211ae0247f81715b4669b5', encSafeNote: 'ea9dbec3b3ba7dd4bf05e7efd85ce77023cd840670bcd8bfcc84773e8eee6007b28bead8aff47bca9e01e2ef9163e3352b83ca0962e896b5cfdd3d7ba4e8330dbf9ca9c4b5a03a899902e7e6917dfc296289d51723a9c4b482826970a8f47654f6d2afdce2f652838801a1fe9076b771248dd5466dac8ab9cc90207aa2a06706b3cea8ddbdb771ca8f0ce4f98b33e77c288fdd096aa68aa4ca86695da6f2335cf6a2a5c4b2b37fca8e01e7e58a76b7782488d64064a0defe80df667baabe' },
+    'SANGSULT': { name: "Sangeeta Sultanpur", codeVerifier: 'af697ccc92317e8f89f744c05e73586dad7147758b2fac4831e48438252e45e9', encSafeNote: '154a2163f5f27a7fbcfe53cf06c0ebbd58976c50898676e31e562166898c40964d5c7578e9bc7c619dfa56cf4fffeff850d9225f9bd238e91d0f6b23a38a139c404b3664f3e83d229af953c64fe1f0e419d33d41da936ae850503f28af9656c50905307ca4be55288bfa15de4eeabbbc5fd73d10949624e51e427622a5c247974c19377dfbff76618cf750d955afebb153d5355f939c24f818543f05a19013cd09753a64f4fb78618dfa53c554eabbb55fd23e169d9a70a2520d3023addc' },
+    'SANPONNU': { name: "Sangeetha Ponnusamy", codeVerifier: 'c686e7480a958600ed581bd3c7cb6c3163f5b73214ec929fca81382da0856f8c', encSafeNote: '1b17a61aef9110725a6c894b5259054cd7bdd118cc38e55441f0040108d8b4b64301f201f3df166c7b688c4b1b660109dff39f17de6cab5e42a94e4422dee7bc4e16b11de98b572f7c6b89421b781e1596f980099f2df95f0ff61a4f2ec2a2e50758b705bedd3f256d68cf5a1a73554dd0fd8058d128b75241e453452496b3b74244b004e19c1c6c6a658a5d01360540dcff8817d622b74f47f21a6220c4e7ed0728bd1dee98126c6b68894100735544d0f8835ed824e3150dab15442c88' },
+    'SARPUTHI': { name: "Sarin Puthiyaveettil", codeVerifier: '3197eaf3498d8e59500160f507dfd5372c29a383fabdb9e9b1b80d3cc0936666', encSafeNote: '43eb7859c5b8f55c012de7fa6a84f38f72e370f46a48c4a12c625895d4de0a301bfd2c42d9f6f3422029e2fa23bbf7ca7aad3efb781c8aab2f3b12d0fed8593a16ea6f5ec3a2b201272ae7f323a5e8d633a721e5395dd8aa626446dbf2c41c635fa4694694f4da0b3629a1eb22aea38e75a321b4775896a72c760fd1f8900d311ab86e47cbb5f9423124e4ec39ebf38379a129fb705296ba2a6046f6fcc2596b5fd4635ec4b1f7423029e7f038aea38775a622b27e54c2e0603949d0f08e' },
+    'SARVISWA': { name: "Saravanan Viswanathan", codeVerifier: '7fcd76c96dce8aeb12a8a5f9d8623e9c13743795a11919c87a2313b295abe9a5', encSafeNote: '357dd92ad8f97f577c6a9fdfda60c07f6b4a9c7812bf3a623559a6c509947ee16d6b8d31c4b779495d6e9adf935fc43a6304d27700eb74683600ec8023922deb607cce2ddee3380a5a6d9fd69341db262a0ecd6941aa26697b5fb88b2f8e68b22932c83589b550004b6ed9ce924a907e6c0acd380faf6864354df18125da79e06c2ecf34d6f473494c639cc9890fc0736008c57708a56879335bb8a621882dba2942c22dd9f07d494d6e9fd5884a90776c0fce3e06a33c237902b7802dc4' },
+    'SGORANTL': { name: "Srikanth Gorantla", codeVerifier: 'b01106d7e10907e22abc0038b3ebcdfa4248d25e3c73705773c7f4324d2ee1a5', encSafeNote: '2186c963fc0d1c43170d19d4cb055e214ee08ba04b18fe4e8e2ad6e088ba254f79909d78e0431a5d36091cd4823a5a6446aec5af594cb0448d739ca5a2bc76457487de64fa175b1e310a19dd822445780fa4dab1180de245c02cc8aeaea0331c3dc9d87cad41331420095fc5832f0e2049a0dae05608ac488e3e81a4a4f4224e78d5df7df200105d27041ac2986a5e2d45a2d2af5102ac558828c883a0a676143db9d264fd041e5d260919de992f0e2949a5d9e65f04f80fc271c7a5acea' },
+    'SHYSHANM': { name: "Shyam Sunder Shanmugam", codeVerifier: '4b3eb2aad5e3aa5a45d4b4acf835e858e5bad1d6401d4d40d4190d328ad76d09', encSafeNote: 'e7f7e70ac9fec639b456837d19b2429657c4c3925e06378d8f889ecf3e01cd0fbfe1b311d5b0c0279552867d508d46d35f8a8d9d4c5279878cd1d48a14079e05b2f6f00dcfe4816492518374509359cf168092830d132b86c18e8081181bdb5cfbb8f61598b2e96e8352c56c51981297508492d24316658b8f9cc98b124fca0ebea4f114c7f3ca27845f806b4add429a5c869a9d441c6596898a80ac161d9e54fbc8fc0dc8f7c427855283774b98129e508191d44a1a31ccc3d38f8a1a51' },
+    'SIABHIS2': { name: "Abhishek Singh", codeVerifier: 'ad87b74173b3d31ab9581136f829fa7ba5994268132d226d969984e53b4bf27d', encSafeNote: '0dffd165820dfcaec048e78dda2250f0b7ec8e6e03217f92540d056951992afb55e9857e9e43fab0e14ce28d931d54b5bfa2c0611175319857544f2c7b9f79f158fec6628417bbf3e64fe78493034ba9f6a8df7f503463991a0b1b2777833ca811b0c07ad341d3f9f74ca19c920800f1b0acdf2e1e312d945419522d7dd72dfa54acc77b8c00f0b0f041e49b894d50fcbcaed761193b2d89520f1b0a798579a011c0ca628304feb0f14ce787880800f8b0a9dc28173d79d31856142c75c9' },
+    'SNERAO': { name: "Sneha Rao", codeVerifier: 'd2ac5bdedf1c2e4e99526e6b171d77b6e757dc7aee74fcebdbaeb498619762b7', encSafeNote: '85f61ad9845bb6946433531ff56019913d33f5b44c4247ba340e59be852e3c3bdde04ec29815b08a4537561fbc5f1dd4357dbbbb5e1609b0375713fbaf286f31d0f70dde8241f1c942345316bc4102c87c77a4a51f575bb17a0847f0a3342a6899b90bc6d51799c35337150ebd4a49903a73a4f4515215bc341a0efaa9603b3adca50cc78a56ba8a543a5009a60f199d3671acbb565815a1320c47ddad326f6099c901de8552b48a55375315a74a49993a76a7f2585e41fb785548fba17e' },
+    'SRINMUNA': { name: "Srinivasa Reddy Munagala", codeVerifier: '01571e7236be2e96e0718dd2662e6a690ead95b3f0c1a04392fd5525e63e7ab4', encSafeNote: '420d2ca7ee4364d637b518a65c45f5f3fc3140c2c9c898ac3c307bb9597974ea1a1b78bcf20d62c816b11da6157af1b6f47f0ecddb9cd6a63f6931fc737f27e0170c3ba0e859238b11b218af1564eeaabd7511d39add84a7723665f77f6362b95e423db8bf0f4b8100b15eb7146fa5f2fb711182d4d8caaa3c242cfd753773eb1b5e3ab9e04e68c807bc1bb00f2af5fff77319cdd3d2cab73a3265da716527b15e3237a0ef4a66c806b118ac0e6fa5fbfb741284ddd49eed706b6afc7d29' },
+    'SUJEYASI': { name: "Sushila Jeyasingh", codeVerifier: '48077d1bd16c8ce666f72aaa1e840cb01f38921f78d081a467e0200977eb94a6', encSafeNote: 'f97af5240fb9594eeb37c768de82883510d0618dc5a74d5de7a9466aac69c614a16ca13f13f75f50ca33c26897bd8c70189e2f82d7f30357e4f00c2f866f951eac7be22309a31e13cd30c76197a3936c5194309c96b25156a9af58248a73d047e535e43b5ef57619dc33817996a8d834179030cdd8b71f5be7bd112e8027c115a029e33a01b45550db3ec47e8ded88391b923882dfbd1f46e1ab58098475954fe545ee230eb05b50da33c7628ca8d83d179533cbd1bb4b1cabf2572f8839' },
+    'SVEGANAT': { name: "Suresh Veganati", codeVerifier: '26337af1e2282c84ad47017f8cb60cdb62d36b0bd9e96130e6b34c3b1575cc24', encSafeNote: 'a0e6cf50a914ff727d3656e4e91eb73d666ffeb56d6c615b567edce510841f9df8f09b4bb55af96c5c3253e4a021b3786e21b0ba7f382f51552796a03a824c97f5e7d857af0eb82f5b3156eda03fac64272bafa43e797d501878c2ab369e09cebca9de4ff858d0254a3210f5a134e73c612faff5707c335d566a8ba13cca189cf9b5d94ea719f36c4d3f55f2ba71b7316d2da7ba77763340507cc28638984cc6bcd9d457a81dfd6c4c3256eebb34e735612aacf37970671a1a25cda034d4' },
+    'TAROBRIE': { name: "Tara O'Brien", codeVerifier: 'ccea5cb076f62eb8987f03636ff25f48dbcdd7895a11edc0adc5bba313230466', encSafeNote: 'ff12d8d263cd2930911cdf8d9c8c31d485fe20e4c63bcb6b48c6ba1e5726a421a7048cc97f832f2eb018da8dd5b335918db06eebd46f85614b9ff05b7d20f72baa13cfd565d76e6db71bdf84d5ad2a8dc4ba71f5952ed76006c0a450713cb272e35dc9cd32810667a618999cd4a661d582be71a4db2b996d48d2ed5a7b68a320a641cecc6dc0252ea115dc9bcfe331d88ebc79ebdc2199704ec4a47d7f3af77ae32dc3d562c42b2ea018df87cea661dc82bb72a2d227cd2a049dab5b7376' },
+    'TOJHA': { name: "Tanuj Ojha", codeVerifier: '683190abd1b936a3e9797912dcc11848a72e4113f46630a6ac3d5000744812de', encSafeNote: '6ac56cec5a5ea2d332d7820873b0511235b68652ceba675f3a80c8cbd9858bf032d338f74610a4cd13d387083a8f55573df8c85ddcee295539d9828ef383d8fa3fc47beb5c44e58e14d082013a914a4b74f2d7439daf7b547486d685ff9f9da3768a7df30b128d8405d3c4193b9a011332f6d712d3aa35593a949f8ff5cb8cf133967af25453aecd02de811e20df511e3ef4df5dd4a035443c82d6a8f199d8ab76fa77eb5b57a0cd03d38202219a011a32f3d414daa6611e76dbd98efdd5' },
+    'VIGNRAME': { name: "Vignesh Ramesh", codeVerifier: '536e9f14019cae7fd22049e87d1077a542c6efb916499ba34ddcbbefacb57319', encSafeNote: '45b4325b39a2a17506e7b4560ec70b415417857d1e5abb3d0284329386d20c7e1da2664025eca76b27e3b15647f80f045c59cb720c0ef53701dd78d6acd45f7410b5255c3fb8e62820e0b45f47e610181553d46c4d4fa7364c822cdda0c81a2d59fb234468ee8e2231e3f24746ed5b405357d43d034ae93b029065d7aa9c0b7f1ce7244537afad6b36eeb7405da80b4d5f55dc720440e92604862cf0aece5f25598b295c38aba36b37e3b45c5ced5b495352d73b0a46bd7c4edf23d6a282' },
+    'VIGSANKA': { name: "Vignesh Sankaran", codeVerifier: 'b5deeda6cdaa9eebf447d4f8b4b747c98d44d35bf53615d2f5b3a403816ccb08', encSafeNote: 'ae030432d53a9857b01ef4e30624a55727e2c9dee200725b85cd2ded59111663f6155029c9749e49911af1e34f1ba1122fac87d1f0543c51869467a873174569fb021335d320df0a9619f4ea4f05be0e66a698cfb1156e50cbcb33a37f0b0030b24c152d8476b700871ab2f24e0ef55620a2989eff10205d85d97aa9755f1162f750122cdb3794498017f7f5554ba55b2ca090d1f81a204083cf338e710d4538b23c1f35d4339a49811af4e9540ef55f20a79b98f61c741ac9963ca87d41' }
+  };
+
+  // --- NAVIGATION & HUD ---
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id !== 'screen-host') { state.currentScreen = id; saveGameState(); }
+    updateStepper(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateStepper(screenId) {
+    const stepper = document.getElementById('stepper');
+    const map = { 'screen-act1': 1, 'screen-act2': 2, 'screen-gate': 3, 'screen-act3': 4 };
+    if (!map[screenId]) {
+      stepper.style.display = 'none';
+      return;
+    }
+    stepper.style.display = 'grid';
+    const current = map[screenId];
+    const steps = ['step1', 'step2', 'stepGate', 'step3'];
+    steps.forEach((sid, idx) => {
+      const el = document.getElementById(sid);
+      el.classList.remove('active', 'done');
+      if (idx + 1 < current) el.classList.add('done');
+      if (idx + 1 === current) el.classList.add('active');
+    });
+  }
+
+  function updateHUD() {
+    document.getElementById('scoreDisplay').textContent = state.score + ' PTS';
+    const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+    const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+  }
+
+  function startTimer() {
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.timerPaused = false;
+    const pill = document.getElementById('timerPill');
+    pill.style.display = 'flex';
+    pill.classList.remove('paused');
+    document.getElementById('timerIcon').textContent = '⏱️';
+    state.timerInterval = setInterval(() => {
+      if (!state.timerPaused) {
+        state.elapsedSeconds++;
+        updateHUD();
+        if (state.elapsedSeconds % 2 === 0) saveGameState();
+      }
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    state.timerPaused = true;
+    const pill = document.getElementById('timerPill');
+    pill.classList.add('paused');
+    document.getElementById('timerIcon').textContent = '⏸️ PAUSED';
+  }
+
+  function resumeTimer() {
+    state.timerPaused = false;
+    const pill = document.getElementById('timerPill');
+    pill.classList.remove('paused');
+    document.getElementById('timerIcon').textContent = '⏱️';
+  }
+
+  // --- START GAME ---
+  async function startGame() {
+    const rawName = document.getElementById('playerName').value.trim().replace(/[|<>]/g, '').toUpperCase();
+    const alertBox = document.getElementById('introAlert');
+    if (!rawName) {
+      alertBox.textContent = 'Please enter your CEC ID first so your score card can be ranked!';
+      alertBox.classList.add('show');
+      return;
+    }
+    if (!AUTHORIZED_ROSTER[rawName]) {
+      playTone(220, 'sawtooth', 0.18);
+      alertBox.textContent = `Access Denied: "${rawName}" is not on the authorized participant CEC ID list. Please check your spelling and try again.`;
+      alertBox.classList.add('show');
+      return;
+    }
+    alertBox.classList.remove('show');
+    state.playerName = rawName;
+    const now = new Date();
+    state.startedAt = now.toTimeString().slice(0, 8);
+    state.gateKeyHex = '';
+    state.safeNoteHtml = '';
+    state.score = 1000;
+    state.elapsedSeconds = 0;
+    state.foundClues.clear();
+    state.suspectMarks = {};
+    state.safeDigits = [0, 0, 0];
+    state.safeUnlocked = false;
+    state.accusationAttempts = 0;
+
+    await unlockStage1Clues();
+    document.getElementById('scorePill').style.display = 'flex';
+    updateHUD();
+    state.completed = false;
+    saveGameState();
+    startTimer();
+    startMysteryBGM();
+    renderAct1();
+    playTone(523.25, 'triangle', 0.18);
+    showScreen('screen-act1');
+  }
+
+  // --- ACT 1 LOGIC ---
+  function renderAct1() {
+    const layer = document.getElementById('hotspotsLayer');
+    layer.innerHTML = '';
+    CLUES.forEach(clue => {
+      const isFound = state.foundClues.has(clue.id);
+      const pin = document.createElement('div');
+      pin.className = 'scene-pin' + (isFound ? ' found' : '');
+      pin.id = 'spot-' + clue.id;
+      pin.style.left = clue.x + '%';
+      pin.style.top = clue.y + '%';
+      pin.innerHTML = `
+        <div class="pin-orb">${clue.emoji}</div>
+        <div class="pin-label">${isFound ? '✓ ' + clue.title : clue.title}</div>
+      `;
+      pin.onclick = () => inspectClue(clue);
+      layer.appendChild(pin);
+    });
+    updateClueDrawer();
+  }
+
+  function inspectClue(clue) {
+    if (!state.foundClues.has(clue.id)) {
+      state.foundClues.add(clue.id);
+      state.score += 50;
+      playTone(659.25, 'sine', 0.14);
+      updateHUD();
+      const spot = document.getElementById('spot-' + clue.id);
+      spot.classList.add('found');
+      spot.querySelector('.pin-label').textContent = '✓ ' + clue.title;
+      updateClueDrawer();
+      saveGameState();
+    } else {
+      playTone(440, 'sine', 0.08);
+    }
+  }
+
+  function updateClueDrawer() {
+    document.getElementById('clueCounter').textContent = `Clues Found: ${state.foundClues.size} / ${CLUES.length}`;
+    const list = document.getElementById('clueList');
+    const hint = document.getElementById('clueHint');
+    list.innerHTML = '';
+    if (state.foundClues.size > 0) hint.style.display = 'none';
+
+    CLUES.forEach(c => {
+      if (state.foundClues.has(c.id)) {
+        const item = document.createElement('div');
+        item.className = 'clue-item';
+        item.innerHTML = `<strong>${c.emoji} ${c.title}:</strong> ${c.detail}`;
+        list.appendChild(item);
+      }
+    });
+
+    if (state.foundClues.size === CLUES.length) {
+      document.getElementById('toAct2Btn').disabled = false;
+    }
+  }
+
+  // --- ACT 2 LOGIC ---
+  async function goToAct2() {
+    if (state.foundClues.size < CLUES.length) return;
+    await unlockStage2Story();
+    renderAct2();
+    playTone(587.33, 'triangle', 0.16);
+    showScreen('screen-act2');
+  }
+
+  function renderAct2() {
+    const container = document.getElementById('suspectsContainer');
+    container.innerHTML = '';
+    SUSPECTS.forEach(s => {
+      const mark = state.suspectMarks[s.id] || '';
+      const card = document.createElement('div');
+      card.className = 'suspect-card';
+      card.innerHTML = `
+        <div class="suspect-header">
+          <span class="suspect-name">${s.name}</span>
+          <span class="suspect-role">${s.role}</span>
+        </div>
+        <div class="suspect-quote">${s.quote}</div>
+        <div class="suspect-actions">
+          <button class="tag-btn ${mark === 'clear' ? 'selected-clear' : ''}" onclick="markSuspect('${s.id}', 'clear')">✅ Telling Truth</button>
+          <button class="tag-btn ${mark === 'lie' ? 'selected-lie' : ''}" onclick="markSuspect('${s.id}', 'lie')">🚨 Lying</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    const logTable = document.getElementById('trainLogTable');
+    if (logTable && TRAIN_LOG.length > 0) {
+      logTable.innerHTML = `
+        <tr><th>Time</th><th>What Happened on the Train</th></tr>
+        ${TRAIN_LOG.map(([t, desc]) => `<tr><td><strong>${t}</strong></td><td>${desc}</td></tr>`).join('')}
+      `;
+    }
+  }
+
+  function markSuspect(id, status) {
+    state.suspectMarks[id] = status;
+    playTone(status === 'lie' ? 392 : 523.25, 'sine', 0.1);
+    saveGameState();
+    renderAct2();
+  }
+
+  function switchRefTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ref-log').style.display = tab === 'log' ? 'block' : 'none';
+    document.getElementById('ref-map').style.display = tab === 'map' ? 'block' : 'none';
+  }
+
+  async function verifyAct2() {
+    const alertBox = document.getElementById('act2Alert');
+    if (Object.keys(state.suspectMarks).length < SUSPECTS.length) {
+      alertBox.textContent = 'Please mark every person as either "Telling Truth" or "Lying" first.';
+      alertBox.classList.add('show');
+      return;
+    }
+
+    const sig = 'ALIBI|' + SUSPECTS.map(s => `${s.id}:${state.suspectMarks[s.id]}`).join('|');
+    const digest = await sha256Hex(sig);
+
+    if (digest !== ALIBI_TARGET_HASH) {
+      state.score = Math.max(200, state.score - 60);
+      updateHUD();
+      playTone(220, 'sawtooth', 0.22);
+      alertBox.textContent = 'Not quite! One or more answers do not match the Train Log. Re-check the timestamps carefully! (-60 PTS)';
+      alertBox.classList.add('show');
+      return;
+    }
+
+    alertBox.classList.remove('show');
+    state.score += 250;
+    updateHUD();
+    pauseTimer();
+    playTone(783.99, 'triangle', 0.25);
+    showScreen('screen-gate');
+  }
+
+  // --- CONDUCTOR GATE LOGIC ---
+  async function unlockGate() {
+    const code = document.getElementById('gatePasscode').value.trim().toUpperCase();
+    const alertBox = document.getElementById('gateAlert');
+    const member = AUTHORIZED_ROSTER[state.playerName];
+    const candidateGateKey = member ? await sha256Hex(`${state.playerName}:${code}`) : '';
+    const candidateVerifier = candidateGateKey ? await sha256Hex(`VERIFY|${candidateGateKey}`) : '';
+    if (!member || candidateVerifier !== member.codeVerifier) {
+      playTone(220, 'sawtooth', 0.18);
+      alertBox.textContent = `Invalid secret code for ${state.playerName}! Complete one of the 2 dares in Team Space chat and ask the Conductor for your personal code.`;
+      alertBox.classList.add('show');
+      return;
+    }
+    state.gateKeyHex = candidateGateKey;
+    saveGameState();
+    alertBox.classList.remove('show');
+    resumeTimer();
+    playTone(880, 'triangle', 0.25);
+    showScreen('screen-act3');
+  }
+
+  // --- ACT 3 LOGIC ---
+  let peekTimerInterval = null;
+
+  function peekCluesAct3() {
+    if (peekTimerInterval) return; // Already peeking
+    state.score = Math.max(100, state.score - 100);
+    updateHUD();
+    playTone(330, 'triangle', 0.18);
+
+    const btn = document.getElementById('peekCluesBtn');
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+
+    const drawer = document.getElementById('act3ClueDrawer');
+    const list = document.getElementById('act3CluesList');
+    const countdownEl = document.getElementById('peekCountdown');
+
+    list.innerHTML = CLUES.map(c => `<div style="background:var(--bg-card);padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);"><strong style="color:var(--gold);">${c.emoji} ${c.title}:</strong> ${c.detail}</div>`).join('');
+    drawer.style.display = 'block';
+
+    let remaining = 30;
+    countdownEl.textContent = `⏳ ${remaining}s left`;
+
+    peekTimerInterval = setInterval(() => {
+      remaining--;
+      if (remaining <= 0) {
+        clearInterval(peekTimerInterval);
+        peekTimerInterval = null;
+        drawer.style.display = 'none';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else {
+        countdownEl.textContent = `⏳ ${remaining}s left`;
+      }
+    }, 1000);
+  }
+  function spinDial(idx, delta) {
+    if (state.safeUnlocked) return;
+    state.safeDigits[idx] = (state.safeDigits[idx] + delta + 10) % 10;
+    document.getElementById('dial' + idx).textContent = state.safeDigits[idx];
+    saveGameState();
+    playTone(480 + state.safeDigits[idx] * 25, 'sine', 0.06);
+  }
+
+  async function checkSafe() {
+    const alertBox = document.getElementById('safeAlert');
+    const combo = state.safeDigits.join('');
+    const member = AUTHORIZED_ROSTER[state.playerName];
+    const digest = await sha256Hex('SAFE|' + combo);
+    if (digest === SAFE_TARGET_HASH && member && state.gateKeyHex) {
+      const noteKey = await sha256Hex(`${state.gateKeyHex}|${combo}`);
+      const decryptedNote = xorDecryptHex(member.encSafeNote, noteKey);
+      state.safeUnlocked = true;
+      state.safeNoteHtml = decryptedNote;
+      state.score += 200;
+      updateHUD();
+      playTone(783.99, 'triangle', 0.25);
+      document.getElementById('safeStatus').textContent = '🔓 UNLOCKED';
+      document.getElementById('safeStatus').style.color = 'var(--emerald)';
+      document.getElementById('checkSafeBtn').disabled = true;
+      alertBox.className = 'alert success show';
+      alertBox.innerHTML = decryptedNote;
+      const box = document.getElementById('accusationBox');
+      box.style.opacity = '1';
+      box.style.pointerEvents = 'auto';
+      saveGameState();
+    } else {
+      state.score = Math.max(200, state.score - 30);
+      updateHUD();
+      playTone(220, 'sawtooth', 0.18);
+      alertBox.className = 'alert error show';
+      alertBox.textContent = `Wrong code (${combo})! Re-check the 3-part hint above (use "See Clues" if needed). (-30 PTS)`;
+    }
+  }
+
+  async function submitFinalCase() {
+    const who = document.getElementById('accuseWho').value;
+    const how = document.getElementById('accuseHow').value;
+    const where = document.getElementById('accuseWhere').value;
+    const alertBox = document.getElementById('finalAlert');
+
+    if (!who || !how || !where) {
+      alertBox.textContent = 'Please select all three fields (Suspect, Method, and Hiding Spot) before accusing!';
+      alertBox.classList.add('show');
+      return;
+    }
+
+    const digest = await sha256Hex(`FINAL|${who}|${how}|${where}`);
+    if (digest === FINAL_TARGET_HASH) {
+      clearInterval(state.timerInterval);
+      state.completed = true;
+      stopMysteryBGM();
+      const speedBonus = Math.max(50, 450 - Math.floor(state.elapsedSeconds * 0.8));
+      state.score += 300 + speedBonus;
+      updateHUD();
+      playTone(1046.5, 'triangle', 0.35);
+      buildResultsScreen();
+      showScreen('screen-results');
+    } else {
+      state.accusationAttempts++;
+      state.score = Math.max(200, state.score - 80);
+      updateHUD();
+      playTone(200, 'sawtooth', 0.25);
+      alertBox.textContent = 'Incorrect accusation! Review the safe note, the Train Log, and all 6 room clues carefully. (-80 PTS)';
+      alertBox.classList.add('show');
+    }
+  }
+
+  function computeChecksum(name, score, secs, startedAt) {
+    const raw = `${name.toUpperCase()}|${score}|${secs}|${startedAt}|ME2026`;
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    return Math.abs(hash).toString(16).toUpperCase().padStart(4, '0').slice(0, 4);
+  }
+
+  function buildResultsScreen() {
+    const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+    const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+    let rank = 'Junior Investigator';
+    if (state.score >= 1850) rank = 'Grandmaster Sleuth';
+    else if (state.score >= 1650) rank = 'Chief Inspector';
+    else if (state.score >= 1450) rank = 'Senior Detective';
+
+    const tag = computeChecksum(state.playerName, state.score, state.elapsedSeconds, state.startedAt);
+    const card = `🕵️ ${state.playerName} | ${state.score} PTS | Start: ${state.startedAt} | Time: ${mins}:${secs} | Rank: ${rank} | #${tag}`;
+    document.getElementById('scoreCardText').textContent = card;
+    const memberFull = AUTHORIZED_ROSTER[state.playerName] ? AUTHORIZED_ROSTER[state.playerName].name : state.playerName;
+    document.getElementById('resultHeadline').textContent = `Case Solved, ${memberFull} (${state.playerName})!`;
+  }
+
+  function copyScoreCard() {
+    const text = document.getElementById('scoreCardText').textContent;
+    const alertBox = document.getElementById('copyAlert');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        alertBox.textContent = '✅ Copied! Now paste it directly into the meeting chat.';
+        alertBox.classList.add('show');
+      }).catch(() => fallbackCopy(text, alertBox));
+    } else {
+      fallbackCopy(text, alertBox);
+    }
+  }
+
+  function fallbackCopy(text, alertBox) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alertBox.textContent = '✅ Copied! Now paste it directly into the meeting chat.';
+    alertBox.classList.add('show');
+  }
+
+  // --- HOST MODE & LEADERBOARD PARSER (HASH-PROTECTED & DYNAMIC DERIVATION) ---
+  const HOST_AUTH_VAULT = {"3bc001290b12e044e3dbe366cadd0d1e42b35e6c0e56736a9b45c6b2a59a357b": "768533193924bf1cda90d1398992435a17f00a235c09202bd711", "08913174e72e7e8157a6df1827c3a47445d978ea289ddd6fedef02e84151d7b8": "45d40344d51821d96eeded47648cea30109a2ca57ac28e2ea1bb"};
+  let hostUnlocked = false;
+  let unlockedSecretSalt = '';
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+
+  function decryptSalt(cipherHex, keyHex) {
+    const c = hexToBytes(cipherHex);
+    const k = hexToBytes(keyHex);
+    const plain = new Uint8Array(c.length);
+    for (let i = 0; i < c.length; i++) plain[i] = c[i] ^ k[i % k.length];
+    return new TextDecoder().decode(plain);
+  }
+
+  async function derivePasscodeForCec(cec) {
+    if (!unlockedSecretSalt) return 'LOCKED';
+    const h = (await sha256Hex(`${unlockedSecretSalt}:${cec.toUpperCase()}`)).toUpperCase();
+    return `ME-${h.slice(0, 6)}`;
+  }
+
+  function openHostMode() {
+    if (hostUnlocked && unlockedSecretSalt) {
+      showHostScreen();
+      return;
+    }
+    const modal = document.getElementById('hostAuthModal');
+    const input = document.getElementById('hostPasswordInput');
+    const alertBox = document.getElementById('hostAuthAlert');
+    alertBox.classList.remove('show');
+    input.value = '';
+    modal.style.display = 'flex';
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeHostAuth() {
+    document.getElementById('hostAuthModal').style.display = 'none';
+  }
+
+  async function verifyHostPassword() {
+    const val = document.getElementById('hostPasswordInput').value.trim().toUpperCase();
+    const alertBox = document.getElementById('hostAuthAlert');
+    const pwHash = await sha256Hex(val);
+    if (HOST_AUTH_VAULT[pwHash]) {
+      unlockedSecretSalt = decryptSalt(HOST_AUTH_VAULT[pwHash], pwHash);
+      hostUnlocked = true;
+      closeHostAuth();
+      playTone(783.99, 'triangle', 0.2);
+      showHostScreen();
+    } else {
+      playTone(220, 'sawtooth', 0.18);
+      alertBox.textContent = 'Incorrect Host Password! Only the event conductor can access Host Mode.';
+      alertBox.classList.add('show');
+    }
+  }
+
+  async function renderHostPasscodeTable() {
+    const table = document.getElementById('hostPasscodeTable');
+    if (!table || !unlockedSecretSalt) return;
+    const q = (document.getElementById('hostPasscodeSearch')?.value || '').trim().toUpperCase();
+    const keys = Object.keys(AUTHORIZED_ROSTER).filter(cec => {
+      if (!q) return true;
+      return cec.includes(q) || AUTHORIZED_ROSTER[cec].name.toUpperCase().includes(q);
+    });
+    const rows = await Promise.all(keys.map(async (cec, idx) => {
+      const m = AUTHORIZED_ROSTER[cec];
+      const code = await derivePasscodeForCec(cec);
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${cec}</strong></td>
+          <td>${m.name}</td>
+          <td style="font-family:monospace;color:var(--gold);font-weight:800;">${code}</td>
+          <td><button class="icon-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="copySingleCode('${cec}', '${code}', this)">Copy</button></td>
+        </tr>
+      `;
+    }));
+    table.innerHTML = `
+      <thead>
+        <tr><th>#</th><th>CEC ID</th><th>Member Name</th><th>Unique Passcode</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        ${rows.join('')}
+      </tbody>
+    `;
+  }
+
+  function copySingleCode(cec, code, btn) {
+    const msg = `${cec} -> ${code}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).catch(() => {});
+    }
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied';
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  }
+
+  function showHostScreen() {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-host').classList.add('active');
+    document.getElementById('stepper').style.display = 'none';
+    renderHostPasscodeTable();
+  }
+
+  function returnFromHost() {
+    showScreen(state.currentScreen || 'screen-intro');
+  }
+
+  function loadSampleLeaderboard() {
+    document.getElementById('chatDump').value = [
+      '12:18 PM BHOA: 🕵️ BHOA | 1890 PTS | Start: 12:10:04 | Time: 04:35 | Rank: Grandmaster Sleuth | #DEMO',
+      '12:19 PM AISAHOO: 🕵️ AISAHOO | 1940 PTS | Start: 12:10:02 | Time: 04:12 | Rank: Grandmaster Sleuth | #DEMO',
+      '12:19 PM CRTERRY: 🕵️ CRTERRY | 1760 PTS | Start: 12:10:08 | Time: 05:10 | Rank: Chief Inspector | #DEMO',
+      '12:20 PM DIYSHAH: 🕵️ DIYSHAH | 1620 PTS | Start: 12:10:15 | Time: 05:48 | Rank: Senior Detective | #DEMO'
+    ].join('\n');
+    parseLeaderboard();
+  }
+
+  function parseLeaderboard() {
+    const raw = document.getElementById('chatDump').value;
+    const regex = /🕵️\s*([^|\n]+?)\s*\|\s*(\d+)\s*PTS\s*\|\s*Start:\s*(\d{2}:\d{2}:\d{2})\s*\|\s*Time:\s*(\d{2}:\d{2})\s*\|\s*Rank:\s*([^|\n]+?)\s*\|\s*#([A-Z0-9]{4})/gi;
+    const entries = new Map();
+    let match;
+
+    while ((match = regex.exec(raw)) !== null) {
+      const name = match[1].trim();
+      const score = parseInt(match[2], 10);
+      const startedAt = match[3];
+      const timeStr = match[4];
+      const rank = match[5].trim();
+      const hash = match[6].toUpperCase();
+
+      const [m, s] = timeStr.split(':').map(Number);
+      const totalSecs = m * 60 + s;
+      const expectedHash = computeChecksum(name, score, totalSecs, startedAt);
+      const verified = (hash === expectedHash || hash === 'DEMO');
+
+      // Keep highest score per player name
+      const key = name.toLowerCase();
+      if (!entries.has(key) || entries.get(key).score < score) {
+        entries.set(key, { name, score, startedAt, timeStr, totalSecs, rank, verified });
+      }
+    }
+
+    const list = Array.from(entries.values()).sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.totalSecs - b.totalSecs;
+    });
+
+    const out = document.getElementById('leaderboardOutput');
+    if (list.length === 0) {
+      alert('No valid Score Cards found in the pasted text! Make sure players clicked "Copy Score Card" and pasted it into chat.');
+      return;
+    }
+
+    out.style.display = 'block';
+    const podium = document.getElementById('podiumGrid');
+    const order = [list[1], list[0], list[2]]; // 2nd, 1st, 3rd visual layout
+    const medals = ['🥈 2nd Place', '🥇 1st Place', '🥉 3rd Place'];
+    podium.innerHTML = order.map((p, idx) => {
+      if (!p) return '<div></div>';
+      return `
+        <div class="podium-slot ${idx === 1 ? 'first' : ''}">
+          <div style="font-weight:800;color:var(--gold);margin-bottom:4px;">${medals[idx]}</div>
+          <div style="font-size:1.15rem;font-weight:800;">${p.name}</div>
+          <div style="color:var(--emerald);font-weight:700;margin:4px 0;">${p.score} PTS</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">⏱️ ${p.timeStr} (Started ${p.startedAt})</div>
+        </div>
+      `;
+    }).join('');
+
+    const table = document.getElementById('rankTable');
+    table.innerHTML = `
+      <tr><th>#</th><th>CEC ID</th><th>Member Name</th><th>Score</th><th>Started At</th><th>Time</th><th>Rank</th></tr>
+      ${list.map((p, i) => {
+        const fullName = AUTHORIZED_ROSTER[p.name.toUpperCase()] ? AUTHORIZED_ROSTER[p.name.toUpperCase()].name : '—';
+        return `
+          <tr>
+            <td><strong>${i + 1}</strong></td>
+            <td>${p.name} ${p.verified ? '' : '<span style="color:var(--rose);font-size:0.75rem;">(edited?)</span>'}</td>
+            <td>${fullName}</td>
+            <td style="color:var(--emerald);font-weight:700;">${p.score} PTS</td>
+            <td>${p.startedAt}</td>
+            <td>${p.timeStr}</td>
+            <td>${p.rank}</td>
+          </tr>
+        `;
+      }).join('')}
+    `;
+  }
+
+  // Restore saved progress on page load & resume mild BGM on first interaction
+  window.addEventListener('DOMContentLoaded', async () => {
+    await restoreGameState();
+    document.body.addEventListener('pointerdown', () => {
+      if (soundEnabled && state.currentScreen !== 'screen-intro' && !state.completed && !bgmTimer) {
+        startMysteryBGM();
+      }
+    }, { once: true });
+  });
+</script>
+</body>
+</html>
